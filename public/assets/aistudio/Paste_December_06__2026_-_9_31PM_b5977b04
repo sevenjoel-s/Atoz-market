@@ -1,0 +1,2323 @@
+# PROFESSIONAL DIGITAL DOWNLOAD E-COMMERCE WEBSITE BUILD PROMPT
+
+Create a modern, professional, fully responsive this web app is look like clear professional for this design to use clear frienduly language thrughout the interface and add all backed features on this web app.this must be a real web app not a static do a real ,every module must be tested and add SEO for this web app.Create a responsive interface that automatically adjusts to different screen sizes. **digital products e-commerce marketplace** where customers can discover, purchase, and instantly download digital products such as **images, eBooks, music, videos, graphics, templates, documents, presets, and other downloadable files**.
+
+The website should look like a premium commercial platform similar to a modern digital marketplace, with a clean interface, smooth animations, excellent mobile responsiveness, strong security, and an easy-to-use customer and administrator experience.
+
+## 1. WEBSITE BRAND
+
+Website name:
+
+**ATOZ Market**
+
+Tagline:
+
+**“Discover. Download. Create.”**
+
+Color	Hex
+Royal Blue	#2B2BD6
+Cyan Blue	#00C6B8
+Gold Accent	#F4B400
+White	#FFFFFF
+
+Design a professional visual identity using:
+
+* Modern typography
+* Premium cards
+* Rounded corners
+* Subtle shadows
+* Smooth transitions
+* Professional icons
+* Attractive product thumbnails
+* Responsive navigation
+* Light and dark mode
+* Modern gradients used carefully
+* Excellent spacing and visual hierarchy
+
+The website must feel trustworthy and professional enough for customers to purchase digital products.
+
+---
+
+# 2. MAIN WEBSITE PAGES
+
+Create the following pages:
+
+### Home
+
+Include:
+
+* Announcement bar
+* Header/navigation
+* Logo
+* Search bar
+* Categories menu
+* Login/Register
+* Shopping cart
+* Wishlist
+* Hero section
+* Featured products
+* Popular products
+* New releases
+* Best sellers
+* Product categories
+* Promotional banner
+* Customer testimonials
+* Creator/seller section
+* Newsletter signup
+* FAQ
+* Footer
+
+Hero headline:
+
+**Premium Digital Products for Your Creativity**
+
+Hero description:
+
+**Discover high-quality eBooks, music, videos, images, templates, graphics, and digital resources created for creators, businesses, students, and professionals.**
+
+Buttons:
+
+**Explore Products**
+
+**Start Selling**
+
+---
+
+# 3. PRODUCT CATEGORIES
+
+Create a professional category system.
+
+Categories:
+
+* eBooks
+* Images
+* Music
+* Videos
+* Graphics
+* Templates
+* Documents
+* Presentations
+* Fonts
+* Icons
+* Wallpapers
+* Presets
+* Audio
+* Courses
+* Software
+* 3D Assets
+* Business Resources
+* Educational Materials
+
+Each category should have:
+
+* Category image/icon
+* Category name
+* Product count
+* Hover animation
+* Link to category page
+
+---
+
+# 4. PRODUCT MARKETPLACE
+
+Create a marketplace page with a professional product grid.
+
+Each product card should display:
+
+* Product thumbnail
+* Product title
+* Seller/creator
+* Category
+* Rating
+* Number of reviews
+* Price
+* Discount price
+* Original price
+* Sale badge
+* Bestseller badge
+* New badge
+* Wishlist button
+* Add to cart button
+* Quick view button
+* Download type
+
+Example:
+
+**Modern Business eBook**
+
+$14.99
+
+★★★★★ 4.9
+
+**Digital PDF • 120 Pages**
+
+Buttons:
+
+**View Product**
+
+**Add to Cart**
+
+---
+
+# 5. ADVANCED SEARCH
+
+Create a powerful search system.
+
+Search should support:
+
+* Product title
+* Category
+* Creator
+* Keywords
+* Tags
+* File type
+
+Add filters:
+
+* Category
+* Price
+* Rating
+* File format
+* Product type
+* License
+* Newest
+* Popular
+* Best selling
+
+Sorting:
+
+* Most Popular
+* Newest
+* Price Low to High
+* Price High to Low
+* Highest Rated
+
+Include live search suggestions.
+
+---
+
+# 6. PRODUCT DETAILS PAGE
+
+Create a premium product detail page.
+
+Include:
+
+* Large product preview
+* Image gallery
+* Product title
+* Seller profile
+* Rating
+* Reviews
+* Price
+* Discount
+* License information
+* File format
+* File size
+* Product description
+* Features
+* What's included
+* System requirements if applicable
+* Product preview
+* Tags
+* Related products
+
+Purchase button:
+
+**Buy Now**
+
+Secondary button:
+
+**Add to Cart**
+
+Wishlist:
+
+**♡ Add to Wishlist**
+
+For downloadable products, clearly display:
+
+**Instant Digital Download**
+
+After purchase, customers should receive access to their download.
+
+---
+
+# 7. DIGITAL PRODUCT PREVIEWS
+
+Different products should have different preview experiences.
+
+### eBooks
+
+Show:
+
+* Cover
+* Sample pages
+* Page count
+* PDF/EPUB information
+
+### Images
+
+Show:
+
+* High-quality preview
+* Resolution
+* Dimensions
+* File format
+
+### Music
+
+Include:
+
+* Audio player
+* Play/pause
+* Progress bar
+* Track duration
+* Artist information
+
+### Videos
+
+Include:
+
+* Video preview player
+* Duration
+* Resolution
+* Format
+
+### Templates
+
+Show:
+
+* Preview images
+* Compatible software
+* File formats
+
+Prevent customers from downloading the original purchased file before payment.
+
+Use preview/watermark versions where appropriate.
+
+---
+
+# 8. SHOPPING CART
+
+Create a professional shopping cart.
+
+Display:
+
+* Product thumbnail
+* Product name
+* Seller
+* Price
+* Remove button
+* Save for later
+* Subtotal
+* Discount
+* Tax where applicable
+* Total
+
+Buttons:
+
+**Continue Shopping**
+
+**Proceed to Checkout**
+
+Since digital products do not require shipping, do NOT include physical shipping fields.
+
+---
+
+# 9. CHECKOUT
+
+Create a simple secure checkout.
+
+Checkout sections:
+
+### Customer Information
+
+* Full name
+* Email address
+
+### Order Summary
+
+Show:
+
+* Products
+* Prices
+* Discount
+* Total
+
+### Payment
+
+Design the system so it can integrate with legitimate payment providers such as:
+
+* Stripe
+* PayPal
+* Other supported payment gateways
+
+Do not store raw credit-card information.
+
+After successful payment:
+
+Display:
+
+**Payment Successful!**
+
+**Your digital products are ready.**
+
+Provide:
+
+**Download Now**
+
+and send the customer a download/access link by email when the backend is connected.
+
+---
+
+# 10. CUSTOMER ACCOUNT
+
+Create a customer dashboard.
+
+Navigation:
+
+* Dashboard
+* My Purchases
+* Downloads
+* Wishlist
+* Orders
+* Reviews
+* Profile
+* Account Settings
+* Notifications
+* Logout
+
+### My Downloads
+
+Display:
+
+* Product
+* Purchase date
+* Download button
+* File format
+* Download status
+
+Create secure expiring download links when implementing the backend.
+
+---
+
+# 11. USER REGISTRATION
+
+Create:
+
+### Sign Up
+
+Fields:
+
+* Full name
+* Email
+* Password
+* Confirm password
+
+Options:
+
+**Create Account**
+
+**Continue with supported OAuth provider**
+
+### Login
+
+* Email
+* Password
+* Remember me
+* Forgot password
+* Login
+
+Include email verification and password reset functionality in the backend implementation.
+
+---
+
+# 12. SELLER / CREATOR SYSTEM
+
+Allow creators to become sellers.
+
+Create:
+
+**Become a Seller**
+
+Seller registration should include:
+
+* Name
+* Email
+* Store name
+* Store description
+* Profile image
+* Country
+* Payment/payout information
+* Seller agreement
+
+After approval, sellers receive a dashboard.
+
+---
+
+# 13. SELLER DASHBOARD
+
+Create a professional seller dashboard.
+
+Display:
+
+* Total sales
+* Revenue
+* Orders
+* Products
+* Downloads
+* Customers
+* Reviews
+* Earnings
+* Pending payouts
+
+Navigation:
+
+* Dashboard
+* Products
+* Add Product
+* Orders
+* Customers
+* Analytics
+* Reviews
+* Earnings
+* Store Settings
+
+---
+
+# 14. UPLOAD DIGITAL PRODUCT
+
+Create an upload product interface.
+
+Fields:
+
+* Product title
+* Description
+* Category
+* Subcategory
+* Price
+* Discount
+* Product thumbnail
+* Preview images
+* Main digital file
+* File format
+* File size
+* Tags
+* License
+* Version
+* Product features
+
+Supported file examples:
+
+* PDF
+* EPUB
+* JPG
+* PNG
+* SVG
+* MP3
+* WAV
+* MP4
+* ZIP
+* PSD
+* AI
+* DOCX
+* PPTX
+
+Validate file type and size.
+
+Show upload progress.
+
+Allow sellers to save products as drafts.
+
+Product status:
+
+* Draft
+* Pending Review
+* Published
+* Rejected
+* Archived
+
+---
+
+# 15. ADMIN DASHBOARD
+
+Create a powerful administrator dashboard.
+
+Dashboard statistics:
+
+* Total revenue
+* Total customers
+* Total sellers
+* Total products
+* Total orders
+* Pending products
+* Refund requests
+* Downloads
+* Platform commission
+
+Admin navigation:
+
+* Dashboard
+* Users
+* Sellers
+* Products
+* Categories
+* Orders
+* Payments
+* Refunds
+* Reviews
+* Coupons
+* Reports
+* Analytics
+* Settings
+
+Admin should be able to:
+
+* Approve sellers
+* Approve/reject products
+* Edit products
+* Delete products
+* Manage users
+* Manage categories
+* Manage orders
+* Manage discounts
+* Manage reviews
+* View sales reports
+* upload products
+
+---
+
+# 16. PRODUCT REVIEWS
+
+Customers who purchased a product can leave:
+
+* Star rating
+* Written review
+* Optional image
+
+Display:
+
+★★★★★
+
+**Excellent product!**
+
+Include verified-purchase badges.
+
+Allow administrators to moderate reviews.
+
+---
+
+# 17. WISHLIST
+
+Allow customers to save products.
+
+Wishlist should display:
+
+* Product image
+* Product name
+* Price
+* Rating
+* Add to cart
+* Remove from wishlist
+
+---
+
+# 18. COUPONS AND DISCOUNTS
+
+Create coupon functionality.
+
+Coupon examples:
+
+**WELCOME10**
+
+10% OFF
+
+**DIGIAZ20**
+
+20% OFF
+
+Support:
+
+* Percentage discount
+* Fixed discount
+* Expiration date
+* Minimum purchase
+* Product/category restrictions
+* Usage limits
+
+---
+
+# 19. SELLER COMMISSION
+
+Create a marketplace commission system.
+
+Example:
+
+Customer purchases a product for $20.
+
+Platform commission: 20%
+
+Seller receives: 80%
+
+Make the commission configurable by the administrator.
+
+Do not implement fake balances or fake payment confirmations. Financial balances should come from verified backend payment transactions.
+ 
+
+---
+
+# 20. ORDER SYSTEM
+
+Create an order management system.
+
+Order information:
+
+* Order ID
+* Customer
+* Products
+* Seller
+* Price
+* Discount
+* Payment status
+* Order status
+* Purchase date
+* Download status
+
+Order statuses:
+
+* Pending
+* Paid
+* Failed
+* Refunded
+* Cancelled
+
+---
+
+# 21. DIGITAL DOWNLOAD SECURITY
+
+Implement secure digital delivery.
+
+Requirements:
+
+* Never expose private storage URLs directly.
+* Generate secure download links after successful payment.
+* Use expiring download URLs.
+* Verify that the customer purchased the product.
+* Restrict unauthorized downloads.
+* Store original files in private storage.
+* Store preview files separately.
+* Log download activity.
+* Add configurable download limits.
+* Protect seller files from unauthorized access.
+* Do not screenshoot this image and all prodacut of this digital store
+
+Use secure backend authorization rather than relying only on frontend JavaScript.
+
+---
+
+# 22. EMAIL SYSTEM
+
+Create email notifications for:
+
+### Customers
+
+* Welcome email
+* Email verification
+* Purchase confirmation
+* Download available
+* Password reset
+* Refund confirmation
+
+### Sellers
+
+* Product approved
+* Product rejected
+* New sale
+* Payout notification
+
+### Admin
+
+* New seller registration
+* Product awaiting approval
+* Refund request
+* Important system alerts
+
+---
+
+# 23. HOMEPAGE PROMOTIONAL SECTIONS
+
+Create sections such as:
+
+### Trending Digital Products
+
+Show the most popular products.
+
+### New Arrivals
+
+Show recently published products.
+
+### Best Sellers
+
+Show products with the highest sales.
+
+### Featured Creators
+
+Display seller profiles.
+
+### Special Offers
+
+Create attractive discount banners.
+
+Example:
+
+**Upgrade Your Creativity**
+
+**Save up to 40% on premium digital resources.**
+
+Button:
+
+**Shop Now**
+
+---
+
+# 24. SELLER PROFILE PAGE
+
+Each seller should have a public storefront.
+
+Display:
+
+* Seller profile photo
+* Store name
+* Description
+* Rating
+* Number of products
+* Followers
+* Products
+* Reviews
+
+Button:
+
+**Follow Creator**
+
+---
+
+# 25. ABOUT PAGE
+
+Create a professional About page explaining:
+
+**Digi a-z Market helps creators and customers connect through high-quality digital products.**
+
+Explain:
+
+* Mission
+* Vision
+* Creator community
+* Secure purchasing
+* Instant digital delivery
+
+---
+
+# 26. CONTACT PAGE
+
+Create:
+
+* Contact form
+* Name
+* Email
+* Subject
+* Message
+* Submit button
+
+Also include:
+
+* Customer support
+* Business inquiries
+* Seller support
+
+Protect the contact form against spam.
+
+---
+
+# 27. FAQ PAGE
+
+Create FAQs covering:
+
+* How do digital downloads work?
+* How do I purchase a product?
+* Where can I find my downloads?
+* Can I download purchased products again?
+* How can I become a seller?
+* What file formats are supported?
+* What is your refund policy?
+* How are sellers paid?
+* Are digital products refundable?
+
+---
+
+# 28. FOOTER
+
+Create a large professional footer.
+
+Columns:
+
+### Marketplace
+
+* Browse Products
+* eBooks
+* Images
+* Music
+* Videos
+* Templates
+
+### Sell
+
+* Become a Seller
+* Seller Dashboard
+* Seller Guidelines
+
+### Company
+
+* About
+* Contact
+* Blog
+* FAQ
+
+### Legal
+
+* Terms of Service
+* Privacy Policy
+* Refund Policy
+* Copyright Policy
+* Seller Agreement
+
+### Social
+
+Add professional social media icons for:
+
+* Facebook
+* Instagram
+* TikTok
+* YouTube
+* X
+* Pinterest
+* LinkedIn
+
+Make every icon clickable using configurable URLs.
+
+---
+
+# 29. RESPONSIVE DESIGN
+
+The website must work perfectly on:
+
+* Desktop
+* Laptop
+* Tablet
+* Mobile
+
+Use responsive breakpoints and mobile-first design.
+
+On mobile:
+
+* Hamburger menu
+* Mobile search
+* Bottom navigation where appropriate
+* Touch-friendly buttons
+* Responsive product cards
+* Mobile checkout
+* Mobile seller dashboard
+
+---
+
+# 30. ANIMATIONS
+
+Use professional animations:
+
+* Fade-in
+* Slide-up
+* Scale
+* Hover effects
+* Card elevation
+* Button animations
+* Smooth page transitions
+* Loading skeletons
+* Animated counters
+* Product image hover effects
+
+Animations must remain subtle and should not make the website slow.
+
+Respect `prefers-reduced-motion`.
+
+---
+
+# 31. DARK MODE
+
+Implement:
+
+**Light Mode**
+
+and
+
+**Dark Mode**
+
+Add a theme toggle in the header.
+
+Remember the customer's selected theme using local storage.
+
+---
+
+# 32. ACCESSIBILITY
+
+Follow modern accessibility practices.
+
+Include:
+
+* Semantic HTML
+* Keyboard navigation
+* Focus states
+* ARIA labels where needed
+* Alt text
+* Accessible forms
+* Good contrast
+* Screen-reader-friendly navigation
+
+---
+
+# 33. SEO
+
+Optimize the website for search engines.
+
+Include:
+
+* Semantic HTML
+* SEO-friendly URLs
+* Meta titles
+* Meta descriptions
+* Open Graph metadata
+* Structured data/schema where appropriate
+* Sitemap
+* Robots.txt
+* Canonical URLs
+* Product metadata
+
+Product pages should have unique SEO information.
+
+---
+
+# 34. PERFORMANCE
+
+Optimize for speed.
+
+Requirements:
+
+* Lazy-load images
+* Responsive images
+* Compress assets
+* Minimize unnecessary JavaScript
+* Avoid blocking scripts
+* Use caching
+* Optimize fonts
+* Use CDN-compatible architecture
+* Display loading states
+
+Target excellent Core Web Vitals.
+
+---
+
+# 35. TECHNOLOGY
+
+Build the frontend using:
+
+* HTML5
+* CSS3
+* Vanilla JavaScript
+
+Organize the project professionally.
+
+Recommended structure:
+
+```text
+ATOZmarket/
+│
+├── index.html
+├── shop.html
+├── product.html
+├── categories.html
+├── cart.html
+├── checkout.html
+├── login.html
+├── register.html
+├── wishlist.html
+├── downloads.html
+├── seller.html
+├── seller-dashboard.html
+├── admin.html
+├── about.html
+├── contact.html
+├── faq.html
+│
+├── css/
+│   ├── styles.css
+│   ├── responsive.css
+│   └── animations.css
+│
+├── js/
+│   ├── app.js
+│   ├── products.js
+│   ├── cart.js
+│   ├── auth.js
+│   ├── wishlist.js
+│   ├── checkout.js
+│   ├── seller.js
+│   └── admin.js
+│
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   ├── previews/
+│   └── fonts/
+│
+└── README.md
+```
+
+---
+
+# 36. BACKEND ARCHITECTURE
+
+For the production version, create a secure backend using a suitable technology such as:
+
+* Node.js
+* Express
+* PostgreSQL or MySQL
+* Object storage for digital files
+* Secure authentication
+* Payment gateway integration
+* Email service
+
+Use environment variables for:
+
+* Database credentials
+* Payment API keys
+* Email credentials
+* Storage credentials
+* Authentication secrets
+
+Never put private API keys or payment secrets inside frontend JavaScript.
+
+---
+
+# 37. DATABASE
+
+Create database models for:
+
+* Users
+* Sellers
+* Products
+* Categories
+* Orders
+* Order Items
+* Payments
+* Downloads
+* Reviews
+* Wishlists
+* Coupons
+* Seller Payouts
+* Notifications
+* Product Files
+
+Use proper relationships, indexes, validation, and authorization.
+
+---
+
+# 38. SECURITY
+
+Implement:
+
+* Password hashing
+* Authentication
+* Authorization
+* Secure sessions/tokens
+* Input validation
+* CSRF protection where applicable
+* Rate limiting
+* XSS protection
+* Secure HTTP headers
+* File validation
+* Upload restrictions
+* Private file storage
+* Payment webhook verification
+
+Never trust price, product ownership, seller balance, or payment status supplied by the browser.
+
+---
+
+# 39. LEGAL AND COPYRIGHT FEATURES
+
+Because this is a digital marketplace, include:
+
+* Copyright policy
+* DMCA/copyright complaint workflow where applicable
+* Terms of service
+* Privacy policy
+* Refund policy
+* Seller agreement
+* Content reporting
+* Product takedown workflow
+
+Do not allow sellers to upload copyrighted material they do not have permission to sell.
+
+---
+
+# 40. ANALYTICS
+
+Admin dashboard should display:
+
+* Revenue
+* Orders
+* Average order value
+* Downloads
+* Top products
+* Top sellers
+* Customer growth
+* Sales by category
+* Sales over time
+
+Use charts and graphs.
+
+---
+
+# 41. DEMO DATA
+
+Populate the frontend with realistic demo products.
+
+Examples:
+
+**The Ultimate Digital Marketing Guide**
+
+Category: eBook
+
+Price: $19.99
+
+**Cinematic Background Music Pack**
+
+Category: Music
+
+Price: $12.99
+
+**Premium Nature Photography Collection**
+
+Category: Images
+
+Price: $9.99
+
+**Social Media Video Templates**
+
+Category: Videos
+
+Price: $24.99
+
+**Modern Business Presentation**
+
+Category: Templates
+
+Price: $14.99
+
+Clearly mark demo data as demonstration content and make it easy to replace with real database data.
+
+---
+
+# 42. IMPORTANT DEVELOPMENT REQUIREMENT
+
+Build the website in a way that separates:
+
+**Frontend UI**
+
+**Backend API**
+
+**Database**
+
+**Payment system**
+
+**Digital file storage**
+
+Do not pretend that frontend-only code provides real authentication, payments, or secure downloads.
+
+If backend functionality is not available, create clearly labeled mock/demo functionality and provide integration points for the production backend.
+
+---
+
+# 43. FINAL QUALITY REQUIREMENT
+
+The finished website should look like a real premium digital marketplace rather than a basic HTML template.
+
+Prioritize:
+
+* Professional UI
+* Excellent UX
+* Fast performance
+* Mobile responsiveness
+* Secure architecture
+* Easy navigation
+* Attractive product presentation
+* Simple checkout
+* Secure digital delivery
+* Seller tools
+* Admin tools
+* SEO
+* Accessibility
+
+Make the entire interface polished, consistent, modern, and production-ready.
+
+Generate clean, well-organized, commented code and explain exactly where each file belongs.
+
+Do not leave major buttons as non-functional placeholders without clearly labeling the required backend integration.
+
+The final result should be a complete foundation for a professional digital-download 
+add to in admin the products uplode section  **eBooks, images, music, videos, templates, graphics, and other digital products**. in this website 
+
+
+
+The final result should be a complete foundation for a professional digital-download
+
+add to in admin the products upload & post section eBooks, images, music, videos, templates, graphics, and other digital products. in this website add admin registration panel in admin and so users can securely download their purchases after payment is verified.
+
+
+Modify my existing this website. Do not remove any existing features of this website but add to in admin the products upload & post section eBooks, images, music, videos, templates, graphics, and other digital products. in this website add admin registration panel in admin and so users can securely download their purchases after payment is verified.
+
+UALITY REQUIREMENTS
+
+Do not create fake buttons. do a real 
+
+Every button must perform its actual intended action.
+
+Every form must validate and save data.
+
+Every table must support searching, filtering and sorting where appropriate.
+
+Every dashboard must display real database information.
+
+Every approval must have a permission check and an audit trail.
+
+Every important financial operation must have a transaction record.
+
+Every document must be printable and downloadable and add remove or closed buttons.
+
+Every module and funcation of this web app must be tested.
+The application must be professional enough for real  operations.
+
+Do not stop after creating the login page or dashboard.
+
+Do not provide only frontend mockups.
+
+Do not remove working features from my existing uploaded projects.
+
+Do not invent company information.
+
+Do not claim offline synchronization works until it has been tested.
+
+Develop the project in manageable phases, but keep one shared architecture and local database.
+All frontend, backend, APIs, databases, integrations, and security functions must work together as one complete application.do a rale and 
+fix all errors 
+include any other features or funtienality neeede to make this web app work propertly that are not listed here .
+
+# MASTER PROMPT: MAKE MY EXISTING WEBSITE RESPONSIVE ON ALL DEVICES AND BROWSERS
+
+Upgrade my existing website and application to work professionally on **all screen sizes, devices, operating systems, and major web browsers**.
+
+## 1. IMPORTANT: PRESERVE MY EXISTING PROJECT
+- Do not create a new website from scratch.
+- Do not delete or replace existing pages, features, modules, database, backend, APIs, or integrations.
+- Preserve my existing design, logo, colors, content, and branding.
+- Improve and optimize the existing code.
+- Keep all existing functionality working.
+- Fix compatibility issues without breaking existing features.
+
+## 2. RESPONSIVE DEVICE SUPPORT
+
+Make the entire website automatically adjust to:
+
+- Small mobile phones (320px and above).
+- Standard smartphones.
+- Large smartphones.
+- Tablets (portrait and landscape).
+- iPads and Android tablets.
+- Laptops (including 13", 14", 15", and 17").
+- Desktop computers.
+- Large monitors and 4K screens.
+- Touchscreen devices.
+- Foldable phones.
+
+Use responsive layouts and flexible sizing. Avoid horizontal scrolling unless required for specific data tables.
+
+## 3. BROWSER COMPATIBILITY
+
+Test and optimize the website for:
+
+- Google Chrome.
+- Microsoft Edge.
+- Mozilla Firefox.
+- Apple Safari.
+- Opera.
+- Samsung Internet.
+- Brave.
+- Other modern Chromium-based browsers.
+
+Support current stable browser versions and gracefully handle older browsers where practical.
+
+## 4. RESPONSIVE DESIGN REQUIREMENTS
+
+- Automatically resize images, banners, logos, videos, and icons.
+- Responsive navigation menu with mobile hamburger menu.
+- Desktop navigation should remain professional.
+- Automatically adjust font sizes, spacing, margins, and padding.
+- Responsive cards, forms, tables, dashboards, and charts.
+- Mobile-friendly login and registration pages.
+- Responsive admin panel.
+- Responsive buttons and input fields.
+- Touch-friendly controls.
+- No overlapping text or elements.
+- No cut-off content.
+- No broken layouts.
+- No unnecessary empty spaces.
+- Use CSS Grid, Flexbox, and responsive media queries.
+- Support portrait and landscape orientation.
+
+## 5. RESPONSIVE ADMIN DASHBOARD
+
+Make all admin features usable on mobile, tablet, laptop, and desktop.
+
+- Responsive sidebar that collapses on mobile.
+- Dashboard cards that automatically rearrange.
+- Responsive reports and analytics.
+- Mobile-friendly tables with horizontal scrolling or card views.
+- Responsive upload forms.
+- Responsive advertisement management.
+- Responsive user management.
+- Responsive settings and configuration pages.
+
+## 6. PERFORMANCE OPTIMIZATION
+
+- Optimize images and media.
+- Lazy-load images and videos where appropriate.
+- Reduce unnecessary JavaScript and CSS.
+- Minimize loading time.
+- Avoid layout shifts.
+- Optimize fonts.
+- Use caching where appropriate.
+- Keep the website fast on slower internet connections.
+- Do not sacrifice security or functionality for speed.
+
+## 7. ACCESSIBILITY
+
+- Support keyboard navigation.
+- Add visible focus indicators.
+- Use readable font sizes.
+- Maintain sufficient color contrast.
+- Add labels to forms and buttons.
+- Add alternative text to meaningful images.
+- Support screen readers.
+- Respect reduced-motion settings.
+- Make interactive elements accessible.
+
+## 8. TECHNICAL IMPLEMENTATION
+
+Inspect my existing project and use its current technology stack.
+
+If the project uses HTML, CSS, and JavaScript, improve the existing files.
+
+If it uses React, Angular, TypeScript, or another framework, follow the existing architecture.
+
+Implement:
+- Responsive CSS.
+- Mobile-first design.
+- Appropriate viewport meta tag.
+- Flexible image sizing.
+- Responsive breakpoints.
+- Browser-compatible JavaScript.
+- Proper error handling.
+- Responsive forms and navigation.
+- Cross-browser CSS fallbacks where necessary.
+
+Suggested breakpoints:
+- 320–480px: Small mobile.
+- 481–767px: Large mobile.
+- 768–1023px: Tablet.
+- 1024–1279px: Small laptop.
+- 1280–1535px: Desktop.
+- 1536px and above: Large desktop.
+
+These breakpoints are guidelines. Use flexible layouts rather than relying only on fixed widths.
+
+## 9. TESTING AND QUALITY CONTROL
+
+After implementation:
+
+1. Test every page on mobile, tablet, laptop, and desktop layouts.
+2. Test portrait and landscape orientations.
+3. Test navigation menus and all buttons.
+4. Test registration, login, forms, and checkout.
+5. Test admin dashboard functionality.
+6. Test image and video display.
+7. Test all existing backend and database integrations.
+8. Check Chrome, Edge, Firefox, Safari, and Opera.
+9. Fix console errors and layout problems.
+10. Confirm that existing features still work.
+
+Create a responsive testing report listing:
+- Device sizes tested.
+- Browsers tested.
+- Problems discovered.
+- Problems fixed.
+- Remaining compatibility limitations.
+
+## 10. FINAL REQUIREMENT
+
+My website must have one shared codebase that automatically adapts to different devices and browsers.
+
+Do not create separate websites for mobile and desktop.
+
+The website must remain fully functional, professional, secure, fast, and easy to use.
+
+**First inspect my complete existing project, identify all responsive and browser compatibility problems, and then implement the improvements directly in the existing project. Do not only give me recommendations or sample code.**
+
+# MASTER PROMPT: ADVANCED EMAIL VERIFICATION AND EMAIL MANAGEMENT SYSTEM
+
+## PROJECT OBJECTIVE
+
+Upgrade my existing website and mobile application by integrating a complete, professional Email Verification, Transactional Email, and Email Management System.
+
+IMPORTANT:
+- Do not create a separate website.
+- Do not redesign my existing website.
+- Do not remove or damage existing functionality.
+- Integrate the email system into my existing frontend, backend, database, authentication, and Admin Dashboard.
+- All email functions must work with real email services.
+- Do not use fake email verification or simulated email delivery.
+
+The system must work on desktop, laptop, Android, iPhone, and tablet.
+
+# 1. USER EMAIL REGISTRATION AND VERIFICATION
+
+When a new user registers:
+
+1. Collect their full name.
+2. Collect their email address.
+3. Collect their password.
+4. Validate the email format.
+5. Check whether the email is already registered.
+6. Create an unverified account.
+7. Generate a secure, unique email verification token.
+8. Send a confirmation email automatically.
+9. Display a message asking the user to check their inbox.
+10. Allow the user to verify their email by clicking the verification link.
+11. Validate the token on the backend.
+12. Mark the email as verified.
+13. Redirect the user to the login page or dashboard.
+
+Create a professional verification success page.
+
+If the link expires, allow users to request a new verification email.
+
+# 2. EMAIL VERIFICATION SECURITY
+
+Implement:
+
+- Cryptographically secure random tokens.
+- Store hashed verification tokens in the database.
+- Token expiration (default 30 minutes, configurable).
+- One-time token usage.
+- Resend verification email.
+- Resend cooldown (60 seconds).
+- Rate limiting.
+- Duplicate account prevention.
+- Secure email validation.
+- Protection against account enumeration.
+- Expired token handling.
+- Invalid token handling.
+
+Never mark an email as verified simply because a user opens the registration page.
+
+Only successful backend token verification can activate email verification.
+
+# 3. AUTOMATIC EMAIL NOTIFICATIONS
+
+Automatically send emails for:
+
+A. ACCOUNT EMAILS
+- Welcome email.
+- Email verification.
+- Account activation.
+- Account deactivation.
+- Password change confirmation.
+- Password reset.
+- New login notification.
+- Account security alerts.
+
+B. BUSINESS EMAILS
+- Order confirmation.
+- Payment confirmation.
+- Invoice delivery.
+- Receipt delivery.
+- Refund confirmation.
+- Booking confirmation.
+- Registration confirmation.
+- Subscription renewal.
+- Subscription expiration.
+
+C. ADMINISTRATIVE EMAILS
+- New user registration notification.
+- New payment notification.
+- New order notification.
+- New advertiser registration.
+- New advertising campaign notification.
+- Important system alerts.
+- Daily and monthly business reports.
+
+D. MARKETING EMAILS
+- Promotional offers.
+- Product announcements.
+- Newsletters.
+- Special discounts.
+- Holiday greetings.
+- Business announcements.
+
+Marketing emails must require appropriate consent and include an unsubscribe mechanism.
+
+# 4. ADMIN EMAIL MANAGEMENT DASHBOARD
+
+Create a new Admin Dashboard menu:
+
+EMAIL MANAGEMENT
+
+Include the following modules:
+
+1. Email Overview.
+2. Email Provider Settings.
+3. SMTP Configuration.
+4. Email Templates.
+5. Email Campaigns.
+6. Email Subscribers.
+7. Email Delivery Logs.
+8. Failed Emails.
+9. Email Verification Reports.
+10. Email Analytics.
+11. Email Automation.
+12. Email Test Center.
+
+Admin must be able to manage all email services without modifying source code.
+
+# 5. EMAIL PROVIDER INTEGRATION
+
+Prepare integrations for:
+
+- Gmail SMTP / Google Workspace.
+- Brevo.
+- SendGrid.
+- Mailgun.
+- Amazon SES.
+- Resend.
+- Custom SMTP server.
+
+Allow the Super Admin to select the active email provider.
+
+Allow provider configuration:
+
+- SMTP host.
+- SMTP port.
+- SMTP username.
+- SMTP password or API key.
+- Encryption type (TLS/SSL).
+- Sender email address.
+- Sender display name.
+- Reply-to email address.
+
+IMPORTANT:
+All credentials and API keys must be stored securely on the backend using environment variables or encrypted secret storage.
+
+Never expose SMTP passwords, API keys, or private credentials in frontend JavaScript.
+
+Do not automatically send real emails until the provider has been configured and tested.
+
+# 6. COMPANY EMAIL BRANDING
+
+Create professional branded email templates.
+
+Use my existing company or website logo and brand colors.
+
+Every email should include:
+
+- Company logo.
+- Company name.
+- Professional email heading.
+- Personalized greeting.
+- Main email message.
+- Call-to-action button where appropriate.
+- Company contact details.
+- Website URL.
+- Footer.
+- Privacy policy link.
+- Terms and conditions link.
+
+Make all templates responsive and compatible with Gmail, Outlook, Yahoo Mail, and mobile email applications.
+
+# 7. EMAIL TEMPLATE MANAGEMENT
+
+Allow administrators to create, edit, preview, duplicate, and delete templates.
+
+Create these default templates:
+
+1. Welcome Email.
+2. Email Verification.
+3. Password Reset.
+4. Account Activated.
+5. Payment Received.
+6. Order Confirmation.
+7. Invoice Email.
+8. Refund Notification.
+9. Subscription Renewal.
+10. Subscription Expiration.
+11. Promotional Email.
+12. Newsletter.
+13. Security Alert.
+14. Admin Notification.
+
+Support dynamic placeholders:
+
+{{user_name}}
+{{user_email}}
+{{company_name}}
+{{verification_link}}
+{{reset_password_link}}
+{{order_number}}
+{{invoice_number}}
+{{payment_amount}}
+{{currency}}
+{{website_url}}
+{{support_email}}
+
+Validate placeholders before sending templates.
+
+# 8. EMAIL CAMPAIGN MANAGEMENT
+
+Create an email marketing system for authorized administrators.
+
+Features:
+
+- Create email campaigns.
+- Select subscriber groups.
+- Upload subscriber lists securely.
+- Create promotional email content.
+- Add images and banners.
+- Schedule campaigns.
+- Send test emails.
+- Preview desktop and mobile emails.
+- Send campaigns in controlled batches.
+- Pause and resume campaigns.
+- View delivery statistics.
+- Manage unsubscribed users.
+- Prevent duplicate sending.
+
+Respect email marketing laws, consent requirements, and provider sending limits.
+
+# 9. EMAIL ANALYTICS
+
+Create an analytics dashboard showing:
+
+- Total emails sent.
+- Successfully delivered.
+- Failed emails.
+- Bounced emails.
+- Email verification rate.
+- Password reset requests.
+- Campaign open rate where measurable.
+- Click-through rate.
+- Unsubscribes.
+- Daily statistics.
+- Weekly statistics.
+- Monthly statistics.
+
+Clearly distinguish accepted, delivered, bounced, and opened events. Do not treat a provider accepting an email as proof that it reached the inbox.
+
+# 10. DATABASE STRUCTURE
+
+Create the following database tables or equivalent models:
+
+users
+email_verification_tokens
+password_reset_tokens
+email_providers
+email_templates
+email_campaigns
+email_campaign_recipients
+email_subscribers
+email_delivery_logs
+email_bounces
+email_unsubscribes
+email_automation_rules
+email_notifications
+email_settings
+
+Use proper foreign keys, indexes, database constraints, and secure access controls.
+
+Store token hashes instead of raw verification tokens.
+
+# 11. AUTOMATIC EMAIL SCHEDULING
+
+Create a background job system for:
+
+- Sending verification emails.
+- Resending pending verification emails.
+- Password reset messages.
+- Scheduled promotional campaigns.
+- Subscription reminders.
+- Payment notifications.
+- Failed email retries.
+- Daily and monthly reports.
+
+Use a reliable background queue with retry limits and duplicate-send protection.
+
+Do not block the main website while emails are being sent.
+
+# 12. EMAIL DELIVERABILITY
+
+Implement:
+
+- SPF DNS configuration guidance.
+- DKIM configuration guidance.
+- DMARC configuration guidance.
+- Sender domain verification.
+- Bounce handling.
+- Complaint handling.
+- Unsubscribe processing.
+- Sending limits.
+- Provider webhook integration.
+- Delivery error monitoring.
+
+Provide instructions to configure my domain's DNS records.
+
+Do not claim emails are successfully delivered without confirmation from the provider.
+
+# 13. USER ACCOUNT SECURITY
+
+Create the following user interface features:
+
+- Verify your email page.
+- Resend verification button.
+- Change email address.
+- Verify changed email address.
+- Forgot password page.
+- Password reset page.
+- Account security notifications.
+- Email verification status indicator.
+
+Protect sensitive actions with secure backend authorization.
+
+# 14. EMAIL ADMIN PERMISSIONS
+
+Create role-based permissions:
+
+SUPER ADMIN:
+- Full email management.
+- Configure providers.
+- Manage templates.
+- Manage campaigns.
+- View all logs.
+- Manage subscribers.
+
+EMAIL ADMIN:
+- Manage approved templates.
+- Send authorized campaigns.
+- View delivery statistics.
+
+SUPPORT STAFF:
+- View relevant email delivery records.
+- Resend permitted account emails.
+
+NORMAL USERS:
+- Receive account and transactional emails.
+- Manage their marketing email preferences.
+
+# 15. EMAIL SERVICE TEST CENTER
+
+Create an Admin Test Email page.
+
+Allow the administrator to:
+
+1. Enter a test recipient email.
+2. Select the configured email provider.
+3. Select an email template.
+4. Send a test email.
+5. View the provider response.
+6. Check delivery status.
+7. View error details if sending fails.
+
+Provide a separate connection test for SMTP/API configuration.
+
+# 16. TECHNICAL REQUIREMENTS
+
+First inspect my existing project.
+
+Reuse my existing:
+- Frontend.
+- Backend.
+- Database.
+- Authentication.
+- Hosting.
+- Admin Dashboard.
+- User account system.
+
+Implement the email system using the technology already present in my project.
+
+If I use React, integrate with the existing React architecture.
+
+If I use HTML, CSS, and JavaScript, preserve my existing file structure.
+
+Use secure backend email APIs and server-side email sending.
+
+Never place private email credentials inside client-side code.
+
+# 17. FINAL TESTING
+
+Test these complete workflows:
+
+1. New user registers.
+2. Verification email is sent.
+3. User receives the verification link.
+4. User clicks the link.
+5. Backend validates the token.
+6. Account becomes verified.
+7. User logs in.
+8. User requests password reset.
+9. Reset email is delivered.
+10. User changes password.
+11. Admin sends a test email.
+12. Admin creates an email campaign.
+13. Campaign is sent to consenting subscribers.
+14. Delivery logs are updated.
+15. Failed emails are handled correctly.
+16. Unsubscribed users do not receive marketing emails.
+
+# 18. FINAL DELIVERY
+
+Deliver a complete, functional Email Service and Verification System.
+
+Provide:
+- Frontend implementation.
+- Backend implementation.
+- Database migrations.
+- Email provider integrations.
+- Admin email dashboard.
+- User email verification.
+- Password reset.
+- Email templates.
+- Email campaign manager.
+- Email delivery logs.
+- DNS setup documentation.
+- Environment variable configuration.
+- Testing instructions.
+
+Do not deliver a visual-only prototype.
+
+Do not use fake buttons, fake verification, or simulated email sending.
+
+Connect every feature to the actual backend and configured email provider.
+
+Preserve all existing website and mobile application features.
+
+The complete system must be ready for real-world production after provider credentials, domain DNS, and deployment settings have been configured.
+
+# GOOGLE AI STUDIO MASTER PROMPT —  MULTI-DEVICE DOWNLOAD & INSTALLATION SYSTEM
+
+Upgrade my existing **----- ** website into a professional, responsive, installable, multi-platform application.
+
+IMPORTANT: Do not redesign or remove my existing dating app features. Keep the current database, authentication, user profiles, matching system, messaging, video calls, subscriptions, payment integrations, and admin dashboard working. Add this new installation and download system to the existing project.
+
+## 1. Supported Devices and Platforms
+
+Make ----- accessible on the following platforms:
+
+### Mobile devices
+- Android smartphones.
+- Android tablets.
+- Samsung Galaxy devices.
+- Google Pixel devices.
+- Huawei devices.
+- iPhone.
+- iPad.
+
+### Desktop and laptop
+- Windows 10 and Windows 11.
+- macOS MacBook and iMac.
+- Linux Ubuntu.
+- Other supported Linux distributions.
+- Chromebook.
+
+### Web browsers
+- Google Chrome.
+- Microsoft Edge.
+- Safari.
+- Firefox.
+- Opera.
+- Samsung Internet.
+- Brave.
+
+The website must automatically adapt to different screen sizes, resolutions, operating systems, and browsers.
+
+## 2. Create a Complete PWA Installation System
+
+Convert ----- into a Progressive Web App (PWA).
+
+Generate and configure:
+
+- manifest.json or manifest.webmanifest.
+- service-worker.js.
+- Offline application support.
+- Application icons.
+- Splash screen.
+- App shortcuts.
+- Install prompt.
+- Standalone application display.
+- Automatic application updates.
+- Cache management.
+- Network connection detection.
+- Offline error page.
+
+Use HTTPS in production.
+
+Create all required application icons:
+- 16×16.
+- 32×32.
+- 48×48.
+- 72×72.
+- 96×96.
+- 128×128.
+- 144×144.
+- 152×152.
+- 180×180.
+- 192×192.
+- 256×256.
+- 384×384.
+- 512×512.
+
+Use the existing ----- brand logo. Do not create a different brand identity.
+
+## 3. Create an App Download Center on the Website
+
+Add a new navigation menu:
+
+**Home | Discover | Matches | Messages | Video Calls | Download App | About**
+
+Create a professional page:
+
+URL: /download
+
+Page title: Download ----- APP
+
+Subtitle: Meet people, build connections, and enjoy ----- on all your devices.
+
+Show beautiful platform cards with the appropriate platform logo.
+
+### Android Download
+- Download Android APK button.
+- Google Play Store button.
+- Android installation instructions.
+- Display the current app version.
+- Display APK file size.
+- Display release date.
+- Display supported Android version.
+- Display application permissions.
+- Display verified download status and SHA-256 checksum.
+
+### iPhone and iPad Download
+- Download on the App Store button.
+- TestFlight beta installation link.
+- Add to Home Screen instructions for the PWA.
+- Explain how to open Safari, tap Share, and choose Add to Home Screen.
+
+Never offer an APK download for iPhone or iPad.
+
+### Windows Download
+- Download Windows installer (.exe).
+- Microsoft Store link, when available.
+- Optional MSIX package.
+- Windows installation instructions.
+- System requirements.
+- Application version and file size.
+
+### macOS Download
+- Download macOS DMG.
+- Optional PKG installer.
+- Apple Silicon and Intel compatibility information.
+- Installation instructions.
+- App version and file size.
+
+### Linux Download
+- Download AppImage.
+- Download DEB package.
+- Download RPM package when available.
+- Linux installation instructions.
+
+### Chromebook
+- Install ----- as a PWA.
+- Show Chrome installation instructions.
+
+### Web Version
+- Open ----- in browser.
+- Use the website without downloading.
+- Provide a QR code linking to the official download page.
+
+## 4. Smart Device Detection
+
+Automatically detect the visitor's device and browser.
+
+Display a recommended installation option.
+
+Examples:
+
+- Android user → Recommend Android APK or Google Play.
+- iPhone user → Recommend App Store or Add to Home Screen.
+- Windows user → Recommend Windows installer or PWA.
+- macOS user → Recommend Mac installer or supported PWA installation.
+- Linux user → Recommend Linux package or PWA.
+- Chromebook user → Recommend PWA installation.
+
+Do not force users to download an application.
+
+Allow visitors to choose any available platform manually.
+
+If the browser does not support a direct installation prompt, display clear manual installation instructions.
+
+## 5. Installation Buttons and Functionality
+
+Create real working buttons:
+
+- Install -----.
+- Download Android APK.
+- Download for Windows.
+- Download for macOS.
+- Download for Linux.
+- Get it on Google Play.
+- Download on the App Store.
+- Install as PWA.
+- Open ----- Web.
+- Share Download Link.
+- Copy Download Link.
+
+Every button must have a real action.
+
+Never create fake download links, empty buttons, or simulated installations.
+
+If an installation package has not yet been uploaded, show "Coming Soon" and do not display a broken download button.
+
+## 6. Admin Dashboard — Manage Application Downloads
+
+Add a new admin section:
+
+**Admin Dashboard → App & Download Management**
+
+Allow administrators with the appropriate permissions to:
+
+- Upload Android APK.
+- Upload Windows EXE.
+- Upload Windows MSIX.
+- Upload macOS DMG.
+- Upload Linux AppImage.
+- Upload Linux DEB.
+- Add Google Play Store URL.
+- Add Apple App Store URL.
+- Add TestFlight URL.
+- Add download page QR code.
+- Update application version.
+- Update release date.
+- Set minimum supported operating system version.
+- Set application description.
+- Set file size.
+- Add installation instructions.
+- Add SHA-256 checksum.
+- Enable or disable individual download options.
+- Mark a version as Latest.
+- Mark a version as Recommended.
+- Publish or unpublish a release.
+- View download statistics.
+
+All uploaded files must be stored securely using proper file storage, not temporary browser storage.
+
+Use authenticated admin permissions. Only authorized administrators may upload or replace installation files.
+
+## 7. Application Version Management
+
+Create a version management system.
+
+Example:
+
+- Version: 1.0.0.
+- Release channel: Stable.
+- Release date.
+- Platform.
+- File size.
+- Download URL.
+- Minimum OS version.
+- Changelog.
+- Security verification status.
+
+Support:
+- Stable release.
+- Beta release.
+- Previous releases.
+- Update notifications.
+- New version announcements.
+
+Do not automatically replace an installed native application unless a supported update mechanism exists.
+
+## 8. QR Code Installation
+
+Generate a QR code for the official ----- download page.
+
+Visitors can scan it using their phones.
+
+After scanning:
+1. Open the official ----- download page.
+2. Detect the device.
+3. Recommend the appropriate installation method.
+4. Allow the user to install or download -----.
+
+Allow administrators to download the QR code in PNG and SVG formats.
+
+## 9. Database and Backend
+
+Create the required database tables:
+
+- app_releases.
+- app_downloads.
+- app_platforms.
+- app_installation_guides.
+- app_update_notifications.
+- app_download_analytics.
+
+Store:
+- Release version.
+- Platform.
+- File storage location.
+- Download URL.
+- File size.
+- SHA-256 checksum.
+- Publication status.
+- Release notes.
+- Creation date.
+- Update date.
+
+Track download counts and platform statistics without collecting unnecessary personal information.
+
+Use secure file access, signed URLs where appropriate, malware scanning, file type validation, and upload size limits.
+
+## 10. Security and Privacy
+
+- Use HTTPS.
+- Validate uploaded installation files.
+- Verify file integrity using SHA-256.
+- Prevent unauthorized uploads.
+- Prevent malicious file uploads.
+- Protect administrator accounts.
+- Do not expose private storage paths.
+- Never put API keys in frontend code.
+- Protect users against fake application downloads.
+- Show only official ----- download links.
+- Provide a privacy policy and terms of use.
+
+## 11. Design Requirements
+
+Create a modern, professional dating application download experience.
+
+Design requirements:
+- Responsive mobile-first layout.
+- Beautiful platform cards.
+- Official platform icons.
+- Clear installation buttons.
+- Smooth animations.
+- Fast loading.
+- Dark mode and light mode.
+- Accessible text and buttons.
+- Attractive download page.
+- Consistent ----- branding.
+
+Make the interface look professional on smartphones, tablets, laptops, and desktop computers.
+
+## 12. Technical Implementation
+
+Use the existing technology stack wherever possible.
+
+For the web application:
+- React.
+- TypeScript.
+- HTML.
+- CSS.
+- JavaScript.
+- Existing backend and database.
+
+For PWA:
+- Web App Manifest.
+- Service Worker.
+- Cache API.
+- Web Share API where supported.
+- Browser installation APIs where supported.
+
+For native mobile packages:
+- Capacitor for Android and iOS where appropriate.
+- Android Studio for Android builds.
+- Xcode for iOS builds.
+
+For desktop packages:
+- Tauri or Electron.
+- Windows EXE/MSIX.
+- macOS DMG.
+- Linux AppImage/DEB/RPM.
+
+Do not create separate unrelated applications. Reuse the existing ----- application and backend wherever possible.
+
+## 13. Important Development Instructions
+
+Before making changes:
+
+1. Inspect my entire existing ----- Dating App project.
+2. Identify the existing framework and backend.
+3. Identify existing database connections.
+4. Preserve all existing functions.
+5. Create the download and installation system.
+6. Generate every required file.
+7. Connect frontend and backend.
+8. Test the installation page.
+9. Test download links.
+10. Test responsive layouts.
+11. Fix all errors.
+12. Provide complete build and deployment instructions.
+
+Do not just create a visual design. Implement real working functionality.
+
+## 14. Expected Final Deliverables
+
+Provide the complete source code and project files, including:
+
+- Updated frontend.
+- Updated backend.
+- Database migrations.
+- PWA manifest.
+- Service worker.
+- Application icons.
+- Download page.
+- Admin download management.
+- Android build configuration.
+- iOS build configuration.
+- Windows desktop build configuration.
+- macOS build configuration.
+- Linux build configuration.
+- Installation documentation.
+- Deployment documentation.
+- Testing instructions.
+
+At the end, explain step by step how I can build and publish the ----- application for Android, iPhone, Windows, Mac, Linux, and the web.
+
+IMPORTANT: Only claim that a platform is ready when its real build has been successfully generated and tested. If signing certificates, developer accounts, app-store approval, or native build tools are required, explain exactly what I need to provide.
+
+My final goal is to allow people to visit the official s website, choose their device, download or install the correct -----  App version, and use their existing ----- account on all supported devices.
+
+
+

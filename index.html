@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ATOZ Market — Discover. Download. Create. Digital Marketplace</title>
+    <meta
+      name="description"
+      content="Discover and instantly download high-quality eBooks, music, videos, images, templates, graphics, presets, and creative resources on ATOZ Market."
+    />
+    <meta name="theme-color" content="#2B2BD6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ATOZ Market" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ATOZ Market" />
+    <meta property="og:title" content="ATOZ Market — Discover. Download. Create." />
+    <meta
+      property="og:description"
+      content="Multi-vendor digital marketplace for eBooks, music, videos, photography, templates, graphics, and 3D assets with instant secure delivery."
+    />
+    <meta property="og:image" content="/assets/aistudio/Atoz_logo_._1b4e4c10.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ATOZ Market — Discover. Download. Create." />
+    <meta
+      name="twitter:description"
+      content="Discover high-quality eBooks, music, videos, images, templates, graphics, and creative digital products."
+    />
+    <meta name="twitter:image" content="/assets/aistudio/Atoz_logo_._1b4e4c10.png" />
+
+    <!-- Fonts: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular/Code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- PayPal Hosted Buttons SDK -->
+    <script
+      src="https://www.paypal.com/sdk/js?client-id=BAA2uG10j-2BaS_3xjXz8_rLua7auC0gdmfkpyUdSTgoOIbD5wUKZksPULdUqEpxz_GulunAj37U8wmxdU&components=hosted-buttons&disable-funding=venmo&currency=USD"
+      defer
+    ></script>
+
+    <!-- Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "ATOZ Market",
+        "alternateName": "Digi a-z Market",
+        "description": "Discover. Download. Create. Multi-vendor digital marketplace for eBooks, music, videos, images, templates, graphics, and creative resources.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "/shop?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+  </head>
+  <body class="bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 antialiased selection:bg-[#2B2BD6] selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

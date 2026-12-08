@@ -1,0 +1,6 @@
+{
+  "name": "ATOZ Market",
+  "description": "Discover. Download. Create. A multi-vendor digital marketplace for eBooks, music, videos, images, templates, graphics, presets, and creative resources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
