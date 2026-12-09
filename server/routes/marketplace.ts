@@ -17,6 +17,7 @@ import {
   hashToken,
   isValidEmail,
   resolveConfinedPath,
+  resolvePrivateAssetPath,
   sanitizeEmail,
   sanitizeSlug,
 } from '../security.ts';
@@ -935,7 +936,7 @@ marketplaceRouter.get('/downloads/file/:token', downloadLimiter, (req, res) => {
     return;
   }
 
-  const safePath = resolveConfinedPath(PRIVATE_STORAGE_DIR, record.private_file_path);
+  const safePath = resolvePrivateAssetPath(PRIVATE_STORAGE_DIR, record.private_file_path);
   if (!safePath || !fs.existsSync(safePath)) {
     res.status(404).json({ error: 'Digital product file is missing from storage.' });
     return;

@@ -1,0 +1,192 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for ATOZ Market
+// Covers:
+// 1. Public product thumbnails, WebP artwork previews, & 30s MP3/AAC streaming previews
+// 2. Seller-uploaded preview media & protected master files (WAV, FLAC, high-res print masters)
+// 3. Paid download masters gated by verified Firestore purchase entitlements
+// 4. Isolated per-user ATOZ Design Studio uploads, project snapshots, & exports
+// 5. User profile avatars & official app release packages
+service firebase.storage {
+  match /b/{bucket}/o {
+    // -------------------------------------------------------------------------
+    // Core Auth & Role Helpers
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidSegment(segment) {
+      return segment is string && segment.size() >= 1 && segment.size() <= 160;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'sevenjoel326@gmail.com' ||
+        firestore.exists(/databases/ai-studio-atozmarket-3a1aaa17-11f4-49f9-a3cd-c3c8122f3e15/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isApprovedSeller(sellerUid) {
+      return isVerified()
+        && request.auth.uid == sellerUid
+        && firestore.exists(/databases/ai-studio-atozmarket-3a1aaa17-11f4-49f9-a3cd-c3c8122f3e15/documents/sellers/$(sellerUid))
+        && firestore.get(/databases/ai-studio-atozmarket-3a1aaa17-11f4-49f9-a3cd-c3c8122f3e15/documents/sellers/$(sellerUid)).data.status == 'approved';
+    }
+
+    function hasPurchasedProduct(productId) {
+      return isVerified()
+        && firestore.exists(/databases/ai-studio-atozmarket-3a1aaa17-11f4-49f9-a3cd-c3c8122f3e15/documents/entitlements/$(request.auth.uid + '_' + productId))
+        && firestore.get(/databases/ai-studio-atozmarket-3a1aaa17-11f4-49f9-a3cd-c3c8122f3e15/documents/entitlements/$(request.auth.uid + '_' + productId)).data.status == 'active';
+    }
+
+    // -------------------------------------------------------------------------
+    // File Content & Size Validators
+    // -------------------------------------------------------------------------
+    function isSafeImage(maxBytes) {
+      return request.resource != null
+        && request.resource.size <= maxBytes
+        && request.resource.contentType.matches('image/(webp|png|jpeg|jpg|svg\\+xml)');
+    }
+
+    function isSafePreviewAudio(maxBytes) {
+      return request.resource != null
+        && request.resource.size <= maxBytes
+        && request.resource.contentType.matches('audio/(mpeg|mp3|mp4|aac|x-m4a)');
+    }
+
+    function isSafeMasterFile(maxBytes) {
+      return request.resource != null
+        && request.resource.size <= maxBytes
+        && (
+          request.resource.contentType.matches('image/(webp|png|jpeg|jpg|svg\\+xml)') ||
+          request.resource.contentType.matches('audio/(wav|x-wav|wave|flac|x-flac|mpeg|mp3|mp4|aac|x-m4a)') ||
+          request.resource.contentType.matches('video/(mp4|webm|quicktime)') ||
+          request.resource.contentType.matches('application/(pdf|zip|x-zip-compressed|epub\\+zip|octet-stream)') ||
+          request.resource.contentType.matches('model/(gltf-binary|gltf\\+json)')
+        );
+    }
+
+    function isSafeStudioFile(maxBytes) {
+      return request.resource != null
+        && request.resource.size <= maxBytes
+        && (
+          request.resource.contentType.matches('image/(webp|png|jpeg|jpg|svg\\+xml)') ||
+          request.resource.contentType == 'application/pdf'
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Public Catalog Previews & 30-Second Audio Samples
+    //    (Thumbnails, WebP galleries, and protected 30s MP3/AAC streams)
+    // -------------------------------------------------------------------------
+    match /previews/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && (isSafeImage(15 * 1024 * 1024) || isSafePreviewAudio(10 * 1024 * 1024));
+    }
+
+    match /public/assets/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isSafeImage(15 * 1024 * 1024);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Seller Previews & Private Master Files
+    //    - Previews are publicly readable on product pages
+    //    - Masters (WAV/FLAC/MP3-320/Original print files) are restricted to
+    //      the owning seller, admins, or buyers with an active entitlement
+    // -------------------------------------------------------------------------
+    match /sellers/{sellerUid}/previews/{fileName} {
+      allow read: if true;
+      allow create, update: if isValidSegment(sellerUid)
+        && isValidSegment(fileName)
+        && (isApprovedSeller(sellerUid) || isAdmin())
+        && (isSafeImage(15 * 1024 * 1024) || isSafePreviewAudio(10 * 1024 * 1024));
+      allow delete: if isApprovedSeller(sellerUid) || isAdmin();
+    }
+
+    match /sellers/{sellerUid}/masters/{productId}/{fileName} {
+      allow read: if isValidSegment(sellerUid)
+        && isValidSegment(productId)
+        && isValidSegment(fileName)
+        && (isApprovedSeller(sellerUid) || isAdmin() || hasPurchasedProduct(productId));
+      allow create, update: if isValidSegment(sellerUid)
+        && isValidSegment(productId)
+        && isValidSegment(fileName)
+        && (isApprovedSeller(sellerUid) || isAdmin())
+        && isSafeMasterFile(250 * 1024 * 1024);
+      allow delete: if isApprovedSeller(sellerUid) || isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Platform Private Digital Masters (mirrors /storage/private/{productId})
+    //    Protected against unauthorized scraping; only buyers & admins can read
+    // -------------------------------------------------------------------------
+    match /private/{productId}/{fileName} {
+      allow read: if isValidSegment(productId)
+        && isValidSegment(fileName)
+        && (isAdmin() || hasPurchasedProduct(productId));
+      allow write: if isAdmin()
+        && isValidSegment(productId)
+        && isValidSegment(fileName)
+        && isSafeMasterFile(250 * 1024 * 1024);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ATOZ Design Studio User Uploads, Project Previews & Exports
+    //    Strictly isolated per user UID
+    // -------------------------------------------------------------------------
+    match /studio/{userId}/{folder}/{fileName} {
+      allow read: if isVerified()
+        && isValidSegment(userId)
+        && folder in ['uploads', 'previews', 'exports']
+        && isValidSegment(fileName)
+        && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isVerified()
+        && isValidSegment(userId)
+        && folder in ['uploads', 'previews', 'exports']
+        && isValidSegment(fileName)
+        && (request.auth.uid == userId || isAdmin())
+        && isSafeStudioFile(30 * 1024 * 1024);
+      allow delete: if isVerified()
+        && isValidSegment(userId)
+        && folder in ['uploads', 'previews', 'exports']
+        && isValidSegment(fileName)
+        && (request.auth.uid == userId || isAdmin());
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. User Profile Avatars
+    // -------------------------------------------------------------------------
+    match /avatars/{userId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerified()
+        && isValidSegment(userId)
+        && isValidSegment(fileName)
+        && (request.auth.uid == userId || isAdmin())
+        && isSafeImage(5 * 1024 * 1024);
+      allow delete: if isVerified()
+        && isValidSegment(userId)
+        && (request.auth.uid == userId || isAdmin());
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Official App Releases (APK / Desktop Installers)
+    // -------------------------------------------------------------------------
+    match /releases/{platform}/{fileName} {
+      allow read: if platform in ['android', 'ios', 'windows', 'macos', 'linux', 'chromebook'];
+      allow write: if isAdmin() && request.resource != null && request.resource.size <= 500 * 1024 * 1024;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Default Deny Catch-All
+    // -------------------------------------------------------------------------
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

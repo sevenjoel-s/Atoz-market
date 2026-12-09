@@ -20,6 +20,7 @@ import {
   generateSecureToken,
   isAdminRole,
   resolveConfinedPath,
+  resolvePrivateAssetPath,
   sanitizeSlug,
 } from '../security.ts';
 import {
@@ -247,7 +248,7 @@ studioRouter.get('/studio/products/:productId/master-image', requireAuth, (req: 
     return;
   }
 
-  const confined = resolveConfinedPath(PRIVATE_STORAGE_DIR, product.private_file_path);
+  const confined = resolvePrivateAssetPath(PRIVATE_STORAGE_DIR, product.private_file_path);
   const ext = confined ? path.extname(confined).toLowerCase() : '';
   const imageExts = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg']);
   if (confined && fs.existsSync(confined) && imageExts.has(ext)) {

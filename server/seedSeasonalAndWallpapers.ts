@@ -71,7 +71,17 @@ export function seedSeasonalAndWallpaperCollections(
   `);
 
   const aiStudioDir = path.resolve(process.cwd(), 'public/assets/aistudio');
-  const dirFiles = fs.existsSync(aiStudioDir) ? fs.readdirSync(aiStudioDir).sort() : [];
+  const rawFiles = fs.existsSync(aiStudioDir) ? fs.readdirSync(aiStudioDir).sort() : [];
+  const dirFileByStem = new Map<string, string>();
+  for (const f of rawFiles) {
+    if (!/\.(webp|jpg|jpeg|png)$/i.test(f)) continue;
+    const stem = f.replace(/\.[^.]+$/, '');
+    const existing = dirFileByStem.get(stem);
+    if (!existing || f.toLowerCase().endsWith('.webp')) {
+      dirFileByStem.set(stem, f);
+    }
+  }
+  const dirFiles = Array.from(dirFileByStem.values()).sort();
 
   const specs: SeasonalAssetSpec[] = [];
 

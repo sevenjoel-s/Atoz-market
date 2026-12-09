@@ -1,0 +1,332 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'sevenjoel326@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Entity Validators
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'avatarPath', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && (!data.keys().hasAny(['avatarPath']) || (data.avatarPath is string && data.avatarPath.size() <= 300))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'marketingConsent', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!data.keys().hasAny(['marketingConsent']) || data.marketingConsent is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMarker(data, userId) {
+      return data.keys().hasAll(['uid', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'grantedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidSellerMarker(data, sellerId) {
+      return data.keys().hasAll(['uid', 'storeName', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'storeName', 'status', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == sellerId
+        && isValidId(data.uid)
+        && data.storeName is string
+        && data.storeName.size() >= 2
+        && data.storeName.size() <= 100
+        && data.status is string
+        && data.status in ['pending', 'approved', 'suspended']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductCatalogItem(data, productId) {
+      return data.keys().hasAll(['productId', 'sellerUid', 'title', 'categorySlug', 'price', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'productId', 'sellerUid', 'title', 'categorySlug', 'price',
+          'previewStoragePath', 'masterStoragePath', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.productId is string
+        && data.productId == productId
+        && isValidId(data.productId)
+        && data.sellerUid is string
+        && isValidId(data.sellerUid)
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 160
+        && data.categorySlug is string
+        && data.categorySlug.size() >= 2
+        && data.categorySlug.size() <= 64
+        && data.categorySlug.matches('^[a-z0-9\\-]+$')
+        && data.price is number
+        && data.price >= 0
+        && (!data.keys().hasAny(['previewStoragePath']) || (data.previewStoragePath is string && data.previewStoragePath.size() <= 400))
+        && (!data.keys().hasAny(['masterStoragePath']) || (data.masterStoragePath is string && data.masterStoragePath.size() <= 400))
+        && data.status is string
+        && data.status in ['draft', 'published', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseEntitlement(data) {
+      return data.keys().hasAll(['buyerUid', 'productId', 'orderNumber', 'status', 'createdAt'])
+        && data.keys().hasOnly(['buyerUid', 'productId', 'orderNumber', 'status', 'createdAt'])
+        && data.buyerUid is string
+        && isValidId(data.buyerUid)
+        && data.productId is string
+        && isValidId(data.productId)
+        && data.orderNumber is string
+        && data.orderNumber.size() >= 3
+        && data.orderNumber.size() <= 64
+        && data.status is string
+        && data.status in ['active', 'revoked']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudioProject(data) {
+      return data.keys().hasAll(['ownerUid', 'title', 'width', 'height', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'title', 'width', 'height', 'previewStoragePath', 'createdAt', 'updatedAt'])
+        && data.ownerUid is string
+        && isValidId(data.ownerUid)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && data.width is number
+        && data.width >= 100
+        && data.width <= 8000
+        && data.height is number
+        && data.height >= 100
+        && data.height <= 8000
+        && (!data.keys().hasAny(['previewStoragePath']) || (data.previewStoragePath is string && data.previewStoragePath.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Public User Display Profiles (no PII)
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarPath', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // 2. Isolated Private PII Subcollection
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(docId)
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'marketingConsent', 'updatedAt']);
+        allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+      }
+    }
+
+    // 3. Trusted Admin Markers
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(userId)
+        && isValidAdminMarker(incoming(), userId)
+        && incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 4. Seller Store Markers
+    match /sellers/{sellerId} {
+      allow get: if isValidId(sellerId) && (existing().status == 'approved' || isOwner(sellerId) || isAdmin());
+      allow list: if resource.data.status == 'approved' || isAdmin();
+      allow create: if isVerified()
+        && isValidId(sellerId)
+        && (isOwner(sellerId) || isAdmin())
+        && isValidSellerMarker(incoming(), sellerId)
+        && (incoming().status == 'pending' || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(sellerId)
+        && isValidSellerMarker(incoming(), sellerId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(sellerId)
+            && existing().status != 'suspended'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['storeName', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(sellerId);
+    }
+
+    // 5. Public Catalog Metadata linked to Storage
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().sellerUid == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status == 'published'
+        || (isSignedIn() && resource.data.sellerUid == request.auth.uid)
+        || isAdmin();
+      allow create: if isVerified()
+        && isValidId(productId)
+        && isValidProductCatalogItem(incoming(), productId)
+        && (
+          isAdmin() ||
+          (incoming().sellerUid == request.auth.uid
+            && exists(/databases/$(database)/documents/sellers/$(request.auth.uid))
+            && get(/databases/$(database)/documents/sellers/$(request.auth.uid)).data.status == 'approved')
+        )
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(productId)
+        && isValidProductCatalogItem(incoming(), productId)
+        && incoming().productId == existing().productId
+        && incoming().sellerUid == existing().sellerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().sellerUid == request.auth.uid
+            && existing().status != 'archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'categorySlug', 'price', 'previewStoragePath', 'masterStoragePath', 'status', 'updatedAt'
+            ]))
+        );
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // 6. Purchase Entitlements (used by Storage rules to unlock paid downloads)
+    match /entitlements/{entitlementId} {
+      allow get: if isVerified() && isValidId(entitlementId) && (
+        existing().buyerUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerified() && (
+        resource.data.buyerUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isAdmin()
+        && isValidId(entitlementId)
+        && isValidPurchaseEntitlement(incoming())
+        && exists(/databases/$(database)/documents/products/$(incoming().productId))
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(entitlementId)
+        && isValidPurchaseEntitlement(incoming())
+        && incoming().buyerUid == existing().buyerUid
+        && incoming().productId == existing().productId
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(entitlementId);
+    }
+
+    // 7. ATOZ Design Studio User Projects
+    match /studioProjects/{projectId} {
+      allow get: if isVerified() && isValidId(projectId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerified() && (
+        resource.data.ownerUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(projectId)
+        && isValidStudioProject(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(projectId)
+        && isValidStudioProject(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'width', 'height', 'previewStoragePath', 'updatedAt'
+            ]))
+        );
+      allow delete: if isVerified()
+        && isValidId(projectId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+  }
+}

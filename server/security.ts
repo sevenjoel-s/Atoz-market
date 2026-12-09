@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import type { NextFunction, Request, Response } from 'express';
 
@@ -66,6 +67,21 @@ export function resolveConfinedPath(baseDir: string, relativeOrName: string): st
   const target = path.resolve(resolvedBase, cleaned);
   if (!target.startsWith(resolvedBase + path.sep)) return null;
   return target;
+}
+
+export function resolvePrivateAssetPath(baseDir: string, relativeOrName: string): string | null {
+  const exact = resolveConfinedPath(baseDir, relativeOrName);
+  if (!exact) return null;
+  if (fs.existsSync(exact)) return exact;
+  const ext = path.extname(exact);
+  const stem = ext ? path.basename(exact, ext) : path.basename(exact);
+  for (const candidateExt of ['.webp', '.jpg', '.jpeg', '.png']) {
+    const candidate = resolveConfinedPath(baseDir, `${stem}${candidateExt}`);
+    if (candidate && fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return exact;
 }
 
 export function sanitizeEmail(email: string): string {

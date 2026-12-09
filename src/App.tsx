@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CheckCircle2, Info, X, AlertCircle } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
+import { testConnection } from './lib/firebase';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/PWAInstallButton';
@@ -156,10 +157,53 @@ const AppShell: React.FC = () => {
   );
 };
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message || 'Unexpected application error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0B0F19] p-6 text-center">
+          <div className="max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+            <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+              Something went wrong
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{this.state.message}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-xl bg-[#2B2BD6] text-white text-sm font-semibold"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
+  useEffect(() => {
+    void testConnection();
+  }, []);
+
   return (
-    <AppProvider>
-      <AppShell />
-    </AppProvider>
+    <AppErrorBoundary>
+      <AppProvider>
+        <AppShell />
+      </AppProvider>
+    </AppErrorBoundary>
   );
 }
