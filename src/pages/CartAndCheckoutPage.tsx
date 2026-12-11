@@ -15,6 +15,7 @@ import {
 import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { apiFetch } from '../lib/api';
+import { supabase } from '../lib/supabaseClient';
 
 declare global {
   interface Window {
@@ -112,8 +113,11 @@ export const CartPage: React.FC = () => {
                 >
                   <div className="flex items-center gap-4 min-w-0">
                     <img
-                      src={item.thumbnail_url}
+                      src={item.thumbnail_url || '/assets/aistudio/Atoz_app_icon_1b4e4c10.png'}
                       alt={item.title}
+                      onError={(e) => {
+                        e.currentTarget.src = '/assets/aistudio/Atoz_app_icon_1b4e4c10.png';
+                      }}
                       className="w-20 h-16 rounded-xl object-cover bg-slate-100 shrink-0"
                       referrerPolicy="no-referrer"
                     />
@@ -427,9 +431,57 @@ export const CheckoutPage: React.FC = () => {
           transactionRef: transactionRef.trim(),
         }),
       });
+      const cartSnapshot = [...cart];
       setCompletedDownloads(res.downloads || []);
       clearCart();
       notify('Payment verified! Your digital downloads are ready.', 'success');
+
+      // Mirror order & items to Supabase for live dashboard counts (non-blocking)
+      void (async () => {
+        try {
+          const { data: sbAuth } = await supabase.auth.getUser();
+          if (!sbAuth?.user || !createdOrder) return;
+          const { data: sbOrder } = await supabase
+            .from('orders')
+            .upsert(
+              {
+                user_id: sbAuth.user.id,
+                order_number: res.orderNumber || createdOrder.orderNumber,
+                customer_name: customerName,
+                customer_email: customerEmail,
+                subtotal: createdOrder.subtotal,
+                discount_amount: createdOrder.discountAmount,
+                coupon_code: couponCode || '',
+                total_amount: createdOrder.totalAmount,
+                payment_provider: 'paypal',
+                payment_reference: transactionRef.trim(),
+                payment_status: 'paid',
+                order_status: 'completed',
+              },
+              { onConflict: 'order_number' }
+            )
+            .select('id')
+            .single();
+
+          if (sbOrder?.id && res.downloads?.length) {
+            await supabase.from('order_items').insert(
+              res.downloads.map((dl) => {
+                const matched = cartSnapshot.find((p) => p.id === dl.productId);
+                return {
+                  order_id: sbOrder.id,
+                  user_id: sbAuth.user.id,
+                  product_id: dl.productId,
+                  title: dl.title,
+                  price: matched ? matched.discount_price ?? matched.price : 0,
+                  file_format: dl.fileFormat || matched?.file_format || 'ZIP',
+                };
+              })
+            );
+          }
+        } catch {
+          // Non-fatal if Supabase SQL schema has not been executed yet
+        }
+      })();
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Verification failed.', 'error');
     } finally {

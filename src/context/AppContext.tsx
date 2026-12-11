@@ -1,5 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import type { Session, User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { apiFetch, getAuthToken, setAuthToken } from '../lib/api';
+import { supabase, upsertProfileToSupabase } from '../lib/supabaseClient';
 import type { Product, SellerProfile, User } from '../types';
 
 export interface ToastMessage {
@@ -15,9 +17,12 @@ interface BeforeInstallPromptEvent extends Event {
 
 interface AppContextValue {
   user: User | null;
+  supabaseUser: SupabaseAuthUser | null;
   seller: SellerProfile | null;
   authLoading: boolean;
+  authInitialized: boolean;
   setSession: (user: User | null, token: string | null, seller?: SellerProfile | null) => void;
+  syncSupabaseSession: (session: Session | null) => Promise<User | null>;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
   cart: Product[];
@@ -47,8 +52,17 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [supabaseUser, setSupabaseUser] = useState<SupabaseAuthUser | null>(null);
   const [seller, setSeller] = useState<SellerProfile | null>(null);
-  const [authLoading, setAuthLoading] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authInitialized, setAuthInitialized] = useState(false);
+  const lastSyncedSbTokenRef = useRef<string | null>(null);
+  const userRef = useRef<User | null>(null);
+  const inFlightSyncRef = useRef<{ token: string; promise: Promise<User | null> } | null>(null);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const [cart, setCart] = useState<Product[]>(() => {
     try {
@@ -205,7 +219,154 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [loadWishlist]
   );
 
+  const syncSupabaseSession = useCallback(
+    async (session: Session | null): Promise<User | null> => {
+      if (!session?.user) {
+        setSupabaseUser(null);
+        return null;
+      }
+
+      setSupabaseUser(session.user);
+      if (lastSyncedSbTokenRef.current === session.access_token && userRef.current) {
+        return userRef.current;
+      }
+
+      if (inFlightSyncRef.current?.token === session.access_token) {
+        return inFlightSyncRef.current.promise;
+      }
+
+      const syncPromise = (async (): Promise<User | null> => {
+        void upsertProfileToSupabase(session.user);
+
+        try {
+          const res = await fetch('/api/auth/supabase-session', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ accessToken: session.access_token }),
+          });
+          if (res.ok) {
+            const data = (await res.json()) as {
+              user: User;
+              seller: SellerProfile | null;
+              token: string;
+            };
+            lastSyncedSbTokenRef.current = session.access_token;
+            setSession(data.user, data.token, data.seller);
+            return data.user;
+          }
+        } catch {
+          // Fallback below if local backend session sync is unavailable
+        }
+
+        const fallbackUser: User = {
+          id: 0,
+          full_name:
+            (session.user.user_metadata?.full_name as string) ||
+            (session.user.user_metadata?.name as string) ||
+            session.user.email?.split('@')[0] ||
+            'Member',
+          email: session.user.email || '',
+          role: 'customer',
+          email_verified: session.user.email_confirmed_at ? 1 : 0,
+          avatar_url:
+            (session.user.user_metadata?.avatar_url as string) ||
+            (session.user.user_metadata?.picture as string) ||
+            '',
+          marketing_consent: 1,
+          status: 'active',
+          created_at: session.user.created_at,
+        };
+        setUser((prev) => prev || fallbackUser);
+        return userRef.current || fallbackUser;
+      })().finally(() => {
+        if (inFlightSyncRef.current?.token === session.access_token) {
+          inFlightSyncRef.current = null;
+        }
+      });
+
+      inFlightSyncRef.current = { token: session.access_token, promise: syncPromise };
+      return syncPromise;
+    },
+    [setSession]
+  );
+
+  // Initialize Supabase Auth session + subscribe to auth state changes (Email, OAuth, Sign-Out)
+  useEffect(() => {
+    let active = true;
+
+    const initAuth = async () => {
+      try {
+        const [{ data: userResult }, { data: sessionResult }] = await Promise.all([
+          supabase.auth.getUser(),
+          supabase.auth.getSession(),
+        ]);
+        if (!active) return;
+
+        if (userResult?.user && sessionResult?.session) {
+          await syncSupabaseSession(sessionResult.session);
+        } else {
+          setSupabaseUser(null);
+        }
+      } catch {
+        if (active) setSupabaseUser(null);
+      } finally {
+        if (active) {
+          setAuthLoading(false);
+          setAuthInitialized(true);
+        }
+      }
+    };
+
+    void initAuth();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === 'SIGNED_OUT') {
+        lastSyncedSbTokenRef.current = null;
+        inFlightSyncRef.current = null;
+        setSupabaseUser(null);
+        setAuthToken(null);
+        setUser(null);
+        setSeller(null);
+        setWishlistIds([]);
+        setAuthLoading(false);
+        setAuthInitialized(true);
+        return;
+      }
+
+      if (!session?.user) {
+        // Do not wipe an active local admin session on INITIAL_SESSION when Supabase has no user
+        setSupabaseUser(null);
+        setAuthLoading(false);
+        setAuthInitialized(true);
+        return;
+      }
+
+      setSupabaseUser(session.user);
+      void syncSupabaseSession(session).finally(() => {
+        if (active) {
+          setAuthLoading(false);
+          setAuthInitialized(true);
+        }
+      });
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const refreshUser = useCallback(async () => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData?.session) {
+      await syncSupabaseSession(sessionData.session);
+      return;
+    }
     if (!getAuthToken()) return;
     setAuthLoading(true);
     try {
@@ -220,14 +381,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } finally {
       setAuthLoading(false);
     }
-  }, [loadWishlist]);
+  }, [loadWishlist, syncSupabaseSession]);
 
   const logout = useCallback(async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignore
+    }
     try {
       await apiFetch('/api/auth/logout', { method: 'POST' });
     } catch {
       // ignore
     }
+    lastSyncedSbTokenRef.current = null;
+    setSupabaseUser(null);
     setAuthToken(null);
     setUser(null);
     setSeller(null);
@@ -289,21 +457,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setWishlistIds((prev) =>
           res.wishlisted ? Array.from(new Set([...prev, productId])) : prev.filter((id) => id !== productId)
         );
+        if (supabaseUser) {
+          if (res.wishlisted) {
+            void supabase.from('wishlist_items').upsert(
+              { user_id: supabaseUser.id, product_id: productId },
+              { onConflict: 'user_id,product_id' }
+            );
+          } else {
+            void supabase
+              .from('wishlist_items')
+              .delete()
+              .eq('user_id', supabaseUser.id)
+              .eq('product_id', productId);
+          }
+        }
         notify(res.wishlisted ? 'Saved to wishlist.' : 'Removed from wishlist.', 'success');
       } catch (err) {
         notify(err instanceof Error ? err.message : 'Unable to update wishlist.', 'error');
       }
     },
-    [navigate, notify, user]
+    [navigate, notify, supabaseUser, user]
   );
 
   return (
     <AppContext.Provider
       value={{
         user,
+        supabaseUser,
         seller,
         authLoading,
+        authInitialized,
         setSession,
+        syncSupabaseSession,
         refreshUser,
         logout,
         cart,

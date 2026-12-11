@@ -11,6 +11,7 @@ import {
 import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { apiFetch, getAuthToken } from '../lib/api';
+import { supabase, uploadUserFileToStorage } from '../lib/supabaseClient';
 import type { Category, Product, SellerProfile } from '../types';
 
 export const BecomeSellerPage: React.FC = () => {
@@ -241,6 +242,7 @@ interface SellerDashboardData {
 export const SellerDashboardPage: React.FC = () => {
   const { user, navigate, notify } = useApp();
   const [data, setData] = useState<SellerDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [tab, setTab] = useState<'overview' | 'products' | 'upload' | 'orders' | 'earnings'>('overview');
 
@@ -265,10 +267,15 @@ export const SellerDashboardPage: React.FC = () => {
   const [payoutAmount, setPayoutAmount] = useState('');
 
   const loadDashboard = () => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     apiFetch<SellerDashboardData>('/api/seller/dashboard')
       .then((res) => setData(res))
-      .catch(() => setData(null));
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
     apiFetch<{ categories: Category[] }>('/api/categories')
       .then((res) => setCategories(res.categories || []))
       .catch(() => {});
@@ -279,12 +286,54 @@ export const SellerDashboardPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const handleUpload = (e: React.FormEvent) => {
+  const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!digitalFile) {
       notify('Please select your digital product file to upload.', 'error');
       return;
     }
+
+    setUploading(true);
+    setUploadProgress(10);
+
+    // Mirror seller files privately inside their own Supabase Storage folder (`${uid}/seller-...`)
+    let sbThumbUrl = '';
+    let sbAssetPath = '';
+    try {
+      const { data: sbAuth } = await supabase.auth.getUser();
+      if (sbAuth?.user) {
+        if (thumbnailFile) {
+          const thumbUpload = await uploadUserFileToStorage('seller-thumbnails', thumbnailFile);
+          sbThumbUrl = thumbUpload.signedUrl || thumbUpload.publicUrl;
+        }
+        const assetUpload = await uploadUserFileToStorage('seller-assets', digitalFile);
+        sbAssetPath = assetUpload.path;
+
+        const slug = `${title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 60)}-${Date.now()}`;
+        await supabase.from('products').insert({
+          user_id: sbAuth.user.id,
+          title,
+          slug,
+          description,
+          category_slug: category,
+          event_name: eventName,
+          price: Number(price) || 0,
+          discount_price: discountPrice ? Number(discountPrice) : null,
+          thumbnail_url: sbThumbUrl,
+          storage_file_path: sbAssetPath,
+          license_type: license,
+          version,
+          status: statusChoice,
+        });
+      }
+    } catch {
+      // Non-fatal if bucket policies/schema are not yet applied in Supabase
+    }
+
     const fd = new FormData();
     fd.append('title', title);
     fd.append('description', description);
@@ -300,8 +349,7 @@ export const SellerDashboardPage: React.FC = () => {
     if (thumbnailFile) fd.append('thumbnail', thumbnailFile);
     fd.append('digitalFile', digitalFile);
 
-    setUploading(true);
-    setUploadProgress(15);
+    setUploadProgress(25);
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/seller/products');
@@ -318,7 +366,7 @@ export const SellerDashboardPage: React.FC = () => {
         notify(
           statusChoice === 'draft'
             ? 'Product saved as draft.'
-            : 'Product uploaded and submitted for admin review.',
+            : 'Product uploaded to cloud storage and submitted for admin review.',
           'success'
         );
         setTitle('');
@@ -366,6 +414,14 @@ export const SellerDashboardPage: React.FC = () => {
         <button type="button" onClick={() => navigate('/login')} className="mt-4 px-5 py-2.5 rounded-xl bg-[#2B2BD6] text-white text-sm font-semibold">
           Sign In
         </button>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="h-48 rounded-2xl bg-slate-200/70 dark:bg-slate-800/60 animate-pulse" />
       </div>
     );
   }

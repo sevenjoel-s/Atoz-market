@@ -538,13 +538,27 @@ adminRouter.put('/admin/products/:id', storeAdmin, (req: AuthedRequest, res) => 
     db.prepare("UPDATE products SET event_name = ?, updated_at = datetime('now') WHERE id = ?").run(String(eventName), id);
   }
   if (price !== undefined) {
-    db.prepare("UPDATE products SET price = ?, updated_at = datetime('now') WHERE id = ?").run(Number(price), id);
+    const parsedPrice = Number(price);
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      res.status(400).json({ error: 'Valid positive price is required.' });
+      return;
+    }
+    db.prepare("UPDATE products SET price = ?, updated_at = datetime('now') WHERE id = ?").run(parsedPrice, id);
   }
   if (discountPrice !== undefined) {
-    db.prepare("UPDATE products SET discount_price = ?, updated_at = datetime('now') WHERE id = ?").run(
-      discountPrice === null || discountPrice === '' ? null : Number(discountPrice),
-      id
-    );
+    if (discountPrice === null || discountPrice === '') {
+      db.prepare("UPDATE products SET discount_price = NULL, updated_at = datetime('now') WHERE id = ?").run(id);
+    } else {
+      const parsedDiscount = Number(discountPrice);
+      if (!Number.isFinite(parsedDiscount) || parsedDiscount < 0) {
+        res.status(400).json({ error: 'Discount price must be a non-negative number.' });
+        return;
+      }
+      db.prepare("UPDATE products SET discount_price = ?, updated_at = datetime('now') WHERE id = ?").run(
+        parsedDiscount,
+        id
+      );
+    }
   }
   if (status !== undefined) {
     db.prepare("UPDATE products SET status = ?, updated_at = datetime('now') WHERE id = ?").run(String(status), id);
@@ -604,12 +618,23 @@ adminRouter.get('/admin/orders', anyAdmin, (_req, res) => {
 adminRouter.put('/admin/orders/:id', storeAdmin, (req: AuthedRequest, res) => {
   const id = Number(req.params.id);
   const { paymentStatus, orderStatus } = req.body || {};
+  const existing = db.prepare('SELECT payment_status, order_status FROM orders WHERE id = ?').get(id) as
+    | { payment_status: string; order_status: string }
+    | undefined;
+  if (!existing) {
+    res.status(404).json({ error: 'Order not found.' });
+    return;
+  }
+  const nextPaymentStatus =
+    typeof paymentStatus === 'string' && paymentStatus.trim() ? paymentStatus.trim() : existing.payment_status;
+  const nextOrderStatus =
+    typeof orderStatus === 'string' && orderStatus.trim() ? orderStatus.trim() : existing.order_status;
   db.prepare('UPDATE orders SET payment_status = ?, order_status = ? WHERE id = ?').run(
-    String(paymentStatus),
-    String(orderStatus),
+    nextPaymentStatus,
+    nextOrderStatus,
     id
   );
-  recordAuditLog(req.user!.id, req.user!.email, 'ORDER_UPDATED', 'order', id, `${paymentStatus}/${orderStatus}`);
+  recordAuditLog(req.user!.id, req.user!.email, 'ORDER_UPDATED', 'order', id, `${nextPaymentStatus}/${nextOrderStatus}`);
   res.json({ ok: true });
 });
 

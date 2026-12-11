@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
-import { CheckCircle2, Info, X, AlertCircle } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Info, X, AlertCircle, Loader2 } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
-import { testConnection } from './lib/firebase';
+import { supabase } from './lib/supabaseClient';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/PWAInstallButton';
@@ -72,6 +72,66 @@ const ToastStack: React.FC = () => {
   );
 };
 
+const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { supabaseUser, authInitialized, navigate, notify } = useApp();
+  const [checking, setChecking] = useState(true);
+  const [verified, setVerified] = useState(false);
+  const redirectedRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const verifyUser = async () => {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (!active) return;
+        if (!error && data?.user) {
+          redirectedRef.current = false;
+          setVerified(true);
+          setChecking(false);
+          return;
+        }
+      } catch {
+        // ignore and fallback to session check below
+      }
+      if (!active) return;
+      if (supabaseUser) {
+        redirectedRef.current = false;
+        setVerified(true);
+        setChecking(false);
+        return;
+      }
+      if (authInitialized) {
+        setVerified(false);
+        setChecking(false);
+        if (!redirectedRef.current) {
+          redirectedRef.current = true;
+          notify('Please sign in to access this private page.', 'info');
+          navigate('/login');
+        }
+      }
+    };
+
+    void verifyUser();
+    return () => {
+      active = false;
+    };
+  }, [authInitialized, navigate, notify, supabaseUser]);
+
+  if (checking || !authInitialized) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-6">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-slate-500 dark:text-slate-400">
+          <Loader2 className="w-5 h-5 animate-spin text-[#2B2BD6] dark:text-[#00C6B8]" />
+          Verifying your session...
+        </div>
+      </div>
+    );
+  }
+
+  if (!verified) return null;
+  return <>{children}</>;
+};
+
 const AppShell: React.FC = () => {
   const { currentPath } = useApp();
   const pathname = currentPath.split('?')[0].replace(/\/+$/, '') || '/';
@@ -87,7 +147,7 @@ const AppShell: React.FC = () => {
     );
   }
 
-  // Full-height ATOZ Design Studio Workspace
+  // Full-height ATOZ Design Studio Workspace (Protected)
   if (pathname === '/studio' || pathname.startsWith('/studio/')) {
     let productIdParam: number | null = null;
     let projectIdParam: number | null = null;
@@ -99,7 +159,9 @@ const AppShell: React.FC = () => {
     return (
       <div className="min-h-screen flex flex-col bg-[#0B0F19] text-slate-100">
         <Navbar />
-        <DesignStudioPage productIdParam={productIdParam} projectIdParam={projectIdParam} />
+        <ProtectedRoute>
+          <DesignStudioPage productIdParam={productIdParam} projectIdParam={projectIdParam} />
+        </ProtectedRoute>
         <ToastStack />
         <OfflineIndicator />
       </div>
@@ -121,12 +183,42 @@ const AppShell: React.FC = () => {
     if (pathname === '/verify-email') return <VerifyEmailPage />;
     if (pathname === '/forgot-password') return <ForgotResetPasswordPage mode="forgot" />;
     if (pathname === '/reset-password') return <ForgotResetPasswordPage mode="reset" />;
-    if (pathname === '/wishlist') return <WishlistPage />;
-    if (pathname === '/account') return <CustomerDashboardPage initialTab="overview" />;
-    if (pathname === '/account/downloads') return <CustomerDashboardPage initialTab="downloads" />;
-    if (pathname === '/account/studio') return <CustomerDashboardPage initialTab="studio" />;
+    if (pathname === '/wishlist') {
+      return (
+        <ProtectedRoute>
+          <WishlistPage />
+        </ProtectedRoute>
+      );
+    }
+    if (pathname === '/account') {
+      return (
+        <ProtectedRoute>
+          <CustomerDashboardPage initialTab="overview" />
+        </ProtectedRoute>
+      );
+    }
+    if (pathname === '/account/downloads') {
+      return (
+        <ProtectedRoute>
+          <CustomerDashboardPage initialTab="downloads" />
+        </ProtectedRoute>
+      );
+    }
+    if (pathname === '/account/studio') {
+      return (
+        <ProtectedRoute>
+          <CustomerDashboardPage initialTab="studio" />
+        </ProtectedRoute>
+      );
+    }
     if (pathname === '/sell') return <BecomeSellerPage />;
-    if (pathname === '/seller-dashboard') return <SellerDashboardPage />;
+    if (pathname === '/seller-dashboard') {
+      return (
+        <ProtectedRoute>
+          <SellerDashboardPage />
+        </ProtectedRoute>
+      );
+    }
     if (pathname.startsWith('/seller/')) {
       const slugOrId = decodeURIComponent(pathname.slice('/seller/'.length));
       return <SellerStorefrontPage slugOrId={slugOrId} />;
@@ -195,10 +287,6 @@ class AppErrorBoundary extends React.Component<
 }
 
 export default function App() {
-  useEffect(() => {
-    void testConnection();
-  }, []);
-
   return (
     <AppErrorBoundary>
       <AppProvider>

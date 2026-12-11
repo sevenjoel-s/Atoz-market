@@ -427,14 +427,22 @@ authRouter.post('/reset-password', authLimiter, (req, res) => {
 authRouter.put('/profile', requireAuth, (req: AuthedRequest, res) => {
   const fullName = String(req.body?.fullName || '').trim();
   const marketingConsent = req.body?.marketingConsent ? 1 : 0;
+  const avatarUrlRaw = req.body?.avatarUrl;
   if (fullName.length < 2) {
     res.status(400).json({ error: 'Full name must be at least 2 characters.' });
     return;
   }
 
-  db.prepare(
-    "UPDATE users SET full_name = ?, marketing_consent = ?, updated_at = datetime('now') WHERE id = ?"
-  ).run(fullName, marketingConsent, req.user!.id);
+  if (typeof avatarUrlRaw === 'string') {
+    const cleanAvatar = avatarUrlRaw.trim().slice(0, 1024);
+    db.prepare(
+      "UPDATE users SET full_name = ?, marketing_consent = ?, avatar_url = ?, updated_at = datetime('now') WHERE id = ?"
+    ).run(fullName, marketingConsent, cleanAvatar, req.user!.id);
+  } else {
+    db.prepare(
+      "UPDATE users SET full_name = ?, marketing_consent = ?, updated_at = datetime('now') WHERE id = ?"
+    ).run(fullName, marketingConsent, req.user!.id);
+  }
 
   if (marketingConsent) {
     db.prepare(
@@ -457,6 +465,161 @@ authRouter.put('/profile', requireAuth, (req: AuthedRequest, res) => {
     )
     .get(req.user!.id);
   res.json({ ok: true, user: updated });
+});
+
+function getTrustedSupabaseOrigin(): string {
+  const candidate = (process.env.SUPABASE_URL || 'https://ozjpdyrzppfqkgvivgzi.supabase.co')
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.supabase.co')) {
+      return parsed.origin;
+    }
+  } catch {
+    // fallback below
+  }
+  return 'https://ozjpdyrzppfqkgvivgzi.supabase.co';
+}
+
+authRouter.post('/supabase-session', authLimiter, async (req, res) => {
+  const authHeader = req.get('authorization');
+  const accessToken =
+    authHeader && authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : String(req.body?.accessToken || '').trim();
+
+  if (!accessToken || accessToken.length < 20) {
+    res.status(401).json({ error: 'Missing or invalid Supabase access token.' });
+    return;
+  }
+
+  const supabaseOrigin = getTrustedSupabaseOrigin();
+  const supabaseApiKey =
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    'sb_publishable_lVOZsFPLuZorwwamzuNvlw_JjGU-mPn';
+
+  let sbUser: {
+    id: string;
+    email?: string;
+    email_confirmed_at?: string | null;
+    user_metadata?: Record<string, unknown>;
+  };
+
+  try {
+    const verifyRes = await fetch(`${supabaseOrigin}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        apikey: supabaseApiKey,
+      },
+    });
+    if (!verifyRes.ok) {
+      res.status(401).json({ error: 'Supabase session could not be verified.' });
+      return;
+    }
+    sbUser = (await verifyRes.json()) as typeof sbUser;
+  } catch {
+    res.status(502).json({ error: 'Unable to reach Supabase authentication service.' });
+    return;
+  }
+
+  const email = sanitizeEmail(sbUser.email || '');
+  if (!isValidEmail(email)) {
+    res.status(400).json({ error: 'Verified Supabase user email is missing.' });
+    return;
+  }
+
+  const isConfirmed = Boolean(sbUser.email_confirmed_at);
+  const metaName =
+    (typeof sbUser.user_metadata?.full_name === 'string' && sbUser.user_metadata.full_name.trim()) ||
+    (typeof sbUser.user_metadata?.name === 'string' && sbUser.user_metadata.name.trim()) ||
+    email.split('@')[0];
+  const metaAvatar =
+    (typeof sbUser.user_metadata?.avatar_url === 'string' && sbUser.user_metadata.avatar_url.trim()) ||
+    (typeof sbUser.user_metadata?.picture === 'string' && sbUser.user_metadata.picture.trim()) ||
+    '';
+
+  let userRow = db
+    .prepare(
+      `SELECT id, full_name, email, role, email_verified, avatar_url, marketing_consent, status
+       FROM users WHERE email = ?`
+    )
+    .get(email) as
+    | {
+        id: number;
+        full_name: string;
+        email: string;
+        role: string;
+        email_verified: number;
+        avatar_url: string;
+        marketing_consent: number;
+        status: string;
+      }
+    | undefined;
+
+  if (!userRow) {
+    const randomHash = hashPassword(generateSecureToken(32));
+    const inserted = db
+      .prepare(
+        `INSERT INTO users (full_name, email, password_hash, role, email_verified, avatar_url, marketing_consent)
+         VALUES (?, ?, ?, 'customer', ?, ?, 1)`
+      )
+      .run(metaName.slice(0, 120), email, randomHash, isConfirmed ? 1 : 0, metaAvatar.slice(0, 1024));
+
+    const newId = Number(inserted.lastInsertRowid);
+    db.prepare(
+      `INSERT OR IGNORE INTO email_subscribers (email, full_name, group_name, consented, unsubscribed)
+       VALUES (?, ?, 'Customers', 1, 0)`
+    ).run(email, metaName.slice(0, 120));
+
+    userRow = db
+      .prepare(
+        `SELECT id, full_name, email, role, email_verified, avatar_url, marketing_consent, status
+         FROM users WHERE id = ?`
+      )
+      .get(newId) as typeof userRow;
+  } else {
+    if (userRow.status !== 'active') {
+      res.status(403).json({ error: 'This account has been suspended. Please contact support.' });
+      return;
+    }
+    if (
+      ['super_admin', 'admin', 'email_admin', 'support_staff'].includes(userRow.role) &&
+      !isConfirmed
+    ) {
+      res.status(403).json({ error: 'Email confirmation required before accessing privileged roles.' });
+      return;
+    }
+    if ((isConfirmed && !userRow.email_verified) || (metaAvatar && !userRow.avatar_url)) {
+      db.prepare(
+        "UPDATE users SET email_verified = ?, avatar_url = ?, updated_at = datetime('now') WHERE id = ?"
+      ).run(
+        isConfirmed ? 1 : userRow.email_verified,
+        userRow.avatar_url || metaAvatar.slice(0, 1024),
+        userRow.id
+      );
+      userRow = db
+        .prepare(
+          `SELECT id, full_name, email, role, email_verified, avatar_url, marketing_consent, status
+           FROM users WHERE id = ?`
+        )
+        .get(userRow.id) as typeof userRow;
+    }
+  }
+
+  const token = createSessionForUser(userRow!.id, req, true);
+  const sellerProfile = db
+    .prepare('SELECT id, store_name, slug, status, followers_count, rating FROM sellers WHERE user_id = ?')
+    .get(userRow!.id);
+
+  res.json({
+    ok: true,
+    user: userRow,
+    seller: sellerProfile ?? null,
+    token,
+    supabaseUserId: sbUser.id,
+  });
 });
 
 authRouter.post('/change-email', requireAuth, async (req: AuthedRequest, res) => {

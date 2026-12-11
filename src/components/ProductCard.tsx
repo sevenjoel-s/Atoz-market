@@ -48,8 +48,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }
     } else {
       window.dispatchEvent(new CustomEvent('atoz-audio-play', { detail: { productId: product.id } }));
       if (el.currentTime >= 30) el.currentTime = 0;
-      void el.play();
-      setIsPreviewPlaying(true);
+      el.play()
+        .then(() => setIsPreviewPlaying(true))
+        .catch(() => setIsPreviewPlaying(false));
     }
   };
 
@@ -114,6 +115,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }
                 }
               }}
               onEnded={() => setIsPreviewPlaying(false)}
+              onError={() => setIsPreviewPlaying(false)}
             >
               {product.preview_file_url && <source src={product.preview_file_url} type="audio/mpeg" />}
               {product.preview_aac_url && <source src={product.preview_aac_url} type="audio/mp4" />}

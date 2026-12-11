@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   Download,
+  ExternalLink,
   FileText,
+  FolderOpen,
   Heart,
   LogOut,
   Mail,
@@ -15,6 +18,7 @@ import {
   Star,
   Store,
   Trash2,
+  Upload,
   User as UserIcon,
   Wand2,
   X,
@@ -22,6 +26,18 @@ import {
 import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { apiFetch, getAuthToken } from '../lib/api';
+import {
+  deleteUserStorageFile,
+  getDashboardCountsFromSupabase,
+  listUserStorageFiles,
+  supabase,
+  SUPABASE_STORAGE_BUCKET,
+  uploadUserFileToStorage,
+  upsertProfileToSupabase,
+  type SupabaseDashboardCounts,
+  type SupabaseStorageFolder,
+  type SupabaseUserFileRecord,
+} from '../lib/supabaseClient';
 import type {
   AiProcessingRequest,
   DesignExport,
@@ -32,12 +48,17 @@ import type {
 } from '../types';
 
 export const CustomerDashboardPage: React.FC<{
-  initialTab?: 'overview' | 'downloads' | 'studio' | 'orders' | 'profile';
+  initialTab?: 'overview' | 'downloads' | 'studio' | 'files' | 'orders' | 'profile';
 }> = ({ initialTab = 'overview' }) => {
   const { user, seller, logout, navigate, notify, refreshUser } = useApp();
-  const [tab, setTab] = useState<'overview' | 'downloads' | 'studio' | 'orders' | 'profile'>(initialTab);
+  const [tab, setTab] = useState<'overview' | 'downloads' | 'studio' | 'files' | 'orders' | 'profile'>(initialTab);
   const [downloads, setDownloads] = useState<DownloadItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [supabaseCounts, setSupabaseCounts] = useState<SupabaseDashboardCounts | null>(null);
+  const [cloudFiles, setCloudFiles] = useState<SupabaseUserFileRecord[]>([]);
+  const [selectedFolder, setSelectedFolder] = useState<SupabaseStorageFolder>('attachments');
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [studioData, setStudioData] = useState<{
     profile?: { ai_credits: number; studio_plan: string };
     purchasedTemplates: Array<{
@@ -59,6 +80,7 @@ export const CustomerDashboardPage: React.FC<{
 
   // Profile fields
   const [fullName, setFullName] = useState(user?.full_name || '');
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || '');
   const [marketingConsent, setMarketingConsent] = useState(Boolean(user?.marketing_consent));
   const [newEmail, setNewEmail] = useState('');
 
@@ -86,9 +108,25 @@ export const CustomerDashboardPage: React.FC<{
       .catch(() => {});
   };
 
+  const loadSupabaseDashboardData = async () => {
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data?.user) return;
+      const [counts, files] = await Promise.all([
+        getDashboardCountsFromSupabase(data.user.id),
+        listUserStorageFiles(),
+      ]);
+      setSupabaseCounts(counts);
+      setCloudFiles(files);
+    } catch {
+      // ignore non-fatal Supabase query errors before schema migration
+    }
+  };
+
   useEffect(() => {
     if (!user) return;
     setFullName(user.full_name);
+    setAvatarUrl(user.avatar_url || '');
     setMarketingConsent(Boolean(user.marketing_consent));
     apiFetch<{ downloads: DownloadItem[] }>('/api/downloads')
       .then((res) => setDownloads(res.downloads || []))
@@ -97,6 +135,7 @@ export const CustomerDashboardPage: React.FC<{
       .then((res) => setOrders(res.orders || []))
       .catch(() => {});
     loadStudio();
+    void loadSupabaseDashboardData();
   }, [user]);
 
   if (!user) {
@@ -175,8 +214,17 @@ export const CustomerDashboardPage: React.FC<{
     try {
       await apiFetch('/api/auth/profile', {
         method: 'PUT',
-        body: JSON.stringify({ fullName, marketingConsent }),
+        body: JSON.stringify({ fullName, marketingConsent, avatarUrl }),
       });
+      const { data } = await supabase.auth.getUser();
+      if (data?.user) {
+        await supabase.auth.updateUser({ data: { full_name: fullName, avatar_url: avatarUrl } });
+        await upsertProfileToSupabase(data.user, {
+          full_name: fullName,
+          avatar_url: avatarUrl,
+          marketing_consent: marketingConsent,
+        });
+      }
       await refreshUser();
       notify('Account settings updated.', 'success');
     } catch (err) {
@@ -184,14 +232,60 @@ export const CustomerDashboardPage: React.FC<{
     }
   };
 
+  const handleAvatarUpload = async (file: File) => {
+    setUploadingAvatar(true);
+    try {
+      const uploaded = await uploadUserFileToStorage('avatars', file);
+      const nextUrl = uploaded.signedUrl || uploaded.publicUrl;
+      setAvatarUrl(nextUrl);
+      await apiFetch('/api/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ fullName, marketingConsent, avatarUrl: nextUrl }),
+      });
+      const { data } = await supabase.auth.getUser();
+      if (data?.user) {
+        await supabase.auth.updateUser({ data: { avatar_url: nextUrl } });
+        await upsertProfileToSupabase(data.user, { full_name: fullName, avatar_url: nextUrl });
+      }
+      await refreshUser();
+      await loadSupabaseDashboardData();
+      notify('Profile avatar uploaded to your personal cloud folder.', 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Avatar upload failed.', 'error');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleCloudFileUpload = async (file: File) => {
+    setUploadingFile(true);
+    try {
+      await uploadUserFileToStorage(selectedFolder, file);
+      await loadSupabaseDashboardData();
+      notify(`Uploaded "${file.name}" to ${selectedFolder} folder.`, 'success');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Cloud upload failed.', 'error');
+    } finally {
+      setUploadingFile(false);
+    }
+  };
+
+  const handleDeleteCloudFile = async (filePath: string) => {
+    try {
+      await deleteUserStorageFile(filePath);
+      await loadSupabaseDashboardData();
+      notify('File removed from your storage folder.', 'info');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Delete failed.', 'error');
+    }
+  };
+
   const handleChangeEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await apiFetch<{ message: string }>('/api/auth/change-email', {
-        method: 'POST',
-        body: JSON.stringify({ newEmail }),
-      });
-      notify(res.message, 'info');
+      const { error } = await supabase.auth.updateUser({ email: newEmail.trim().toLowerCase() });
+      if (error) throw error;
+      notify(`Confirmation sent to ${newEmail}. Please confirm both emails if prompted.`, 'info');
       setNewEmail('');
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Email change request failed.', 'error');
@@ -215,6 +309,13 @@ export const CustomerDashboardPage: React.FC<{
   };
 
   const isAdmin = ['super_admin', 'admin', 'email_admin', 'support_staff'].includes(user.role);
+  const purchasedProductsCount = Math.max(downloads.length, supabaseCounts?.downloadsCount ?? 0);
+  const totalOrdersCount = Math.max(orders.length, supabaseCounts?.ordersCount ?? 0);
+  const studioProjectsCount = Math.max(
+    studioData?.projects.length ?? 0,
+    supabaseCounts?.studioProjectsCount ?? 0
+  );
+  const uploadedFilesCount = supabaseCounts?.uploadedFilesCount ?? cloudFiles.length;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -242,20 +343,34 @@ export const CustomerDashboardPage: React.FC<{
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Sidebar */}
         <aside className="lg:col-span-3 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-4 space-y-1">
-          <div className="px-3 py-3 border-b border-slate-200 dark:border-slate-800 mb-2">
-            <p className="font-display font-bold text-slate-900 dark:text-white truncate">{user.full_name}</p>
-            <p className="text-xs text-slate-500 truncate">{user.email}</p>
-            <p className="mt-1 text-[11px] font-semibold text-[#00C6B8]">
-              {user.email_verified ? 'Verified Account' : 'Unverified Email'}
-            </p>
+          <div className="px-3 py-3 border-b border-slate-200 dark:border-slate-800 mb-2 flex items-center gap-3">
+            {avatarUrl || user.avatar_url ? (
+              <img
+                src={avatarUrl || user.avatar_url}
+                alt={user.full_name}
+                className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-[#2B2BD6]/15 text-[#2B2BD6] dark:text-[#00C6B8] font-bold flex items-center justify-center shrink-0">
+                {(user.full_name || user.email || 'U').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="font-display font-bold text-slate-900 dark:text-white truncate">{user.full_name}</p>
+              <p className="text-xs text-slate-500 truncate">{user.email}</p>
+              <p className="mt-0.5 text-[11px] font-semibold text-[#00C6B8]">
+                {user.email_verified ? 'Verified Account' : 'Unverified Email'}
+              </p>
+            </div>
           </div>
 
           {(
             [
               { id: 'overview', label: 'Dashboard', icon: UserIcon },
-              { id: 'downloads', label: `My Downloads (${downloads.length})`, icon: Download },
-              { id: 'studio', label: `My Design Studio (${studioData?.projects.length ?? 0})`, icon: Wand2 },
-              { id: 'orders', label: `Orders & Invoices (${orders.length})`, icon: ShoppingBag },
+              { id: 'downloads', label: `My Downloads (${purchasedProductsCount})`, icon: Download },
+              { id: 'studio', label: `My Design Studio (${studioProjectsCount})`, icon: Wand2 },
+              { id: 'files', label: `My Cloud Files (${uploadedFilesCount})`, icon: FolderOpen },
+              { id: 'orders', label: `Orders & Invoices (${totalOrdersCount})`, icon: ShoppingBag },
               { id: 'profile', label: 'Account Settings', icon: ShieldCheck },
             ] as const
           ).map((item) => (
@@ -319,23 +434,29 @@ export const CustomerDashboardPage: React.FC<{
         <div className="lg:col-span-9 space-y-6">
           {tab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5">
-                  <p className="text-xs text-slate-500">Purchased Products</p>
+                  <p className="text-xs text-slate-500">Purchased Downloads</p>
                   <p className="font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">
-                    {downloads.length}
+                    {purchasedProductsCount}
                   </p>
                 </div>
                 <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5">
                   <p className="text-xs text-slate-500">Total Orders</p>
                   <p className="font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">
-                    {orders.length}
+                    {totalOrdersCount}
                   </p>
                 </div>
                 <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5">
-                  <p className="text-xs text-slate-500">Verification Status</p>
-                  <p className="font-display text-lg font-extrabold text-[#00C6B8] mt-1">
-                    {user.email_verified ? 'Verified' : 'Pending'}
+                  <p className="text-xs text-slate-500">Studio Designs</p>
+                  <p className="font-display text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums mt-1">
+                    {studioProjectsCount}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-5">
+                  <p className="text-xs text-slate-500">Cloud Files ({SUPABASE_STORAGE_BUCKET})</p>
+                  <p className="font-display text-2xl font-extrabold text-[#00C6B8] tabular-nums mt-1">
+                    {uploadedFilesCount}
                   </p>
                 </div>
               </div>
@@ -709,6 +830,88 @@ export const CustomerDashboardPage: React.FC<{
             </div>
           )}
 
+          {tab === 'files' && (
+            <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+                    My Private Cloud Files ({cloudFiles.length})
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Stored privately in bucket <code className="font-mono">{SUPABASE_STORAGE_BUCKET}</code> under your personal user folder.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={selectedFolder}
+                    onChange={(e) => setSelectedFolder(e.target.value as SupabaseStorageFolder)}
+                    className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold"
+                  >
+                    <option value="attachments">Attachments</option>
+                    <option value="avatars">Avatars</option>
+                    <option value="covers">Covers</option>
+                    <option value="studio">Studio Assets</option>
+                  </select>
+                  <label className="cursor-pointer px-4 py-2 rounded-xl bg-[#2B2BD6] hover:bg-[#2222B5] text-white text-xs font-bold inline-flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5" />
+                    {uploadingFile ? 'Uploading...' : 'Upload File'}
+                    <input
+                      type="file"
+                      disabled={uploadingFile}
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void handleCloudFileUpload(f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {cloudFiles.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500">
+                  No personal files uploaded yet. Upload avatars, covers, or attachments into your private folder above.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {cloudFiles.map((cf) => (
+                    <div key={cf.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">{cf.file_name}</p>
+                        <p className="text-xs text-slate-500 truncate">
+                          Folder: <span className="font-semibold">{cf.folder}</span> ·{' '}
+                          {Math.max(1, Math.round((cf.file_size_bytes || 1024) / 1024))} KB
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {cf.public_url && (
+                          <a
+                            href={cf.public_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-3 py-1.5 rounded-lg bg-[#00C6B8] text-slate-950 text-xs font-bold inline-flex items-center gap-1"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            Open
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteCloudFile(cf.file_path)}
+                          className="p-1.5 rounded-lg border border-red-200 dark:border-red-900 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+                          title="Delete file"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {tab === 'orders' && (
             <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 space-y-4">
               <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
@@ -766,6 +969,41 @@ export const CustomerDashboardPage: React.FC<{
                 <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
                   Profile & Email Preferences
                 </h2>
+
+                <div className="flex items-center gap-4 py-1">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={fullName}
+                      className="w-16 h-16 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-full bg-[#2B2BD6]/15 text-[#2B2BD6] dark:text-[#00C6B8] font-bold text-xl flex items-center justify-center">
+                      {(fullName || user.email || 'U').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold">
+                      <Camera className="w-3.5 h-3.5" />
+                      {uploadingAvatar ? 'Uploading Avatar...' : 'Upload Profile Avatar'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        disabled={uploadingAvatar}
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleAvatarUpload(f);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Saved privately to your Supabase avatars folder.
+                    </p>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-slate-500 mb-1">Full Name</label>
                   <input

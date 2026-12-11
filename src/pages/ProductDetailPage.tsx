@@ -97,14 +97,25 @@ export const ProductDetailPage: React.FC<{ slugOrId: string }> = ({ slugOrId }) 
       .catch(() => setPurchasedOrderItemId(null));
   }, [user, product]);
 
+  useEffect(() => {
+    if (user?.email && !reportEmail) {
+      setReportEmail(user.email);
+    }
+  }, [reportEmail, user?.email]);
+
   const toggleAudio = () => {
-    if (!audioRef.current) return;
+    const el = audioRef.current;
+    if (!el) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      el.pause();
       setIsPlaying(false);
     } else {
-      void audioRef.current.play();
-      setIsPlaying(true);
+      el.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {
+          setIsPlaying(false);
+          notify('Unable to start audio preview in this browser.', 'info');
+        });
     }
   };
 
@@ -249,8 +260,11 @@ export const ProductDetailPage: React.FC<{ slugOrId: string }> = ({ slugOrId }) 
             onContextMenu={(e) => e.preventDefault()}
           >
             <img
-              src={product.thumbnail_url}
+              src={product.thumbnail_url || '/assets/aistudio/Atoz_app_icon_1b4e4c10.png'}
               alt={product.title}
+              onError={(e) => {
+                e.currentTarget.src = '/assets/aistudio/Atoz_app_icon_1b4e4c10.png';
+              }}
               className="protected-media w-full aspect-[4/3] object-cover"
               referrerPolicy="no-referrer"
             />
@@ -371,6 +385,7 @@ export const ProductDetailPage: React.FC<{ slugOrId: string }> = ({ slugOrId }) 
                 }}
                 onLoadedMetadata={() => setAudioDuration(Math.min(30, audioRef.current?.duration || 30))}
                 onEnded={() => setIsPlaying(false)}
+                onError={() => setIsPlaying(false)}
               />
             </div>
           )}
@@ -857,6 +872,9 @@ export const ProductDetailPage: React.FC<{ slugOrId: string }> = ({ slugOrId }) 
               <img
                 src={product.seller_avatar || '/assets/aistudio/Atoz_app_icon_1b4e4c10.png'}
                 alt={product.seller_name || 'Seller'}
+                onError={(e) => {
+                  e.currentTarget.src = '/assets/aistudio/Atoz_app_icon_1b4e4c10.png';
+                }}
                 className="w-10 h-10 rounded-xl object-cover bg-slate-200 shrink-0"
                 referrerPolicy="no-referrer"
               />

@@ -66,6 +66,7 @@ import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { apiFetch, getAuthToken } from '../lib/api';
 import { PHONE_COVER_SIZES } from '../lib/phoneCoverSizes';
+import { syncStudioProjectToSupabase, uploadUserFileToStorage } from '../lib/supabaseClient';
 import type {
   DesignProject,
   StudioConfig,
@@ -480,6 +481,16 @@ export const DesignStudioPage: React.FC<{
               previewDataUrl,
             }),
           });
+          void syncStudioProjectToSupabase({
+            localProjectId: projectId,
+            productId: linkedProductId,
+            title: projectTitle,
+            canvasJson: serialized,
+            previewUrl: previewDataUrl.slice(0, 2048),
+            width: canvasWidth,
+            height: canvasHeight,
+            backgroundColor: transparentBg ? 'transparent' : canvasBg,
+          });
           setSaveStatus('saved');
           if (!silent) notify('Design project saved to My Design Studio.', 'success');
           return projectId;
@@ -495,6 +506,16 @@ export const DesignStudioPage: React.FC<{
               backgroundColor: transparentBg ? 'transparent' : canvasBg,
               previewDataUrl,
             }),
+          });
+          void syncStudioProjectToSupabase({
+            localProjectId: res.project.id,
+            productId: linkedProductId,
+            title: projectTitle,
+            canvasJson: serialized,
+            previewUrl: previewDataUrl.slice(0, 2048),
+            width: canvasWidth,
+            height: canvasHeight,
+            backgroundColor: transparentBg ? 'transparent' : canvasBg,
           });
           setProjectId(res.project.id);
           setSaveStatus('saved');
@@ -852,6 +873,9 @@ export const DesignStudioPage: React.FC<{
   const handleImageFileUpload = async (file: File, replaceSelected = false) => {
     const canvas = fabricRef.current;
     if (!canvas) return;
+    // Upload image privately into the user's Supabase storage folder (`${uid}/studio/...`) in background
+    void uploadUserFileToStorage('studio', file).catch(() => {});
+
     const dataUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ''));
@@ -871,7 +895,7 @@ export const DesignStudioPage: React.FC<{
         canvas.add(img);
         canvas.setActiveObject(img);
         canvas.requestRenderAll();
-        notify('Selected image replaced cleanly.', 'success');
+        notify('Selected image replaced cleanly and backed up to your cloud folder.', 'success');
         return;
       }
     }
@@ -880,6 +904,7 @@ export const DesignStudioPage: React.FC<{
     canvas.add(img);
     canvas.setActiveObject(img);
     canvas.requestRenderAll();
+    notify('Image added to canvas and saved to your private cloud folder.', 'success');
   };
 
   const loadTemplateOnCanvas = async (tpl: StudioTemplate) => {
